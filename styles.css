@@ -1,0 +1,108 @@
+/*NAVBAR*/
+nav {
+    display: flex;
+    gap: 8px;
+    padding: 8px 8px;
+    background: gray;
+    border-radius: 8px;
+    margin-top: 20px;
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+nav a {
+    padding: 8px 12px;
+    font-size: 0.8em;
+    border-radius: 8px;
+    background: darkgray;
+    color: white;
+    text-decoration: none;
+    transition: 0.4s;
+}
+
+nav a:hover {
+    background: rgb(88, 88, 88);
+}
+
+
+
+@font-face {
+  font-family: "MySegoe";
+  src: url("./fonts/segoeui.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+body {
+  font-family: "MySegoe", sans-serif;
+  background-color: black;
+  color: white;
+}
+
+h1 {
+  font-size: 34px;
+}
+
+
+p {
+  font-size: 20px;
+}
+
+/*GENERIC BUTTON, make button ID with non hover color 
+and ID:hover with hover color. Do not modify .button
+ or add .button:hover. WORKING examples below, DO 
+ NOT MESS or DELETE!!!*/
+
+.button {
+  padding: 10px 20px;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 4px;
+  cursor: pointer;
+  border-radius: 15px;
+  transition-duration: 0.35s;
+  font-family: "MySegoe", sans-serif;
+}
+
+/*Below is a button with the color set to orange
+when not hovered. No :hover means the color
+of the button when not hovered.*/
+
+#SegoeUIbutton {
+  background-color: orange;
+  color: black;
+}
+/*This has :hover, which means the color will 
+change to dark orange after hovering.*/
+
+#SegoeUIbutton:hover {
+  background-color: darkorange;
+  color: black;
+}
+
+#noButton {
+  background-color: red;
+  color: white;
+}
+
+#noButton:hover {
+  background-color: darkred;
+  color: white;
+}
+.center-text {
+  text-align: center;
+}
+
+.center-elements {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.segoe-no-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}

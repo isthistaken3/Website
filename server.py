@@ -1,0 +1,198 @@
+
+import http.server
+import json
+import os
+import uuid
+import threading
+from datetime import datetime
+from http.cookies import SimpleCookie
+from urllib.parse import urlsplit
+from http.server import SimpleHTTPRequestHandler
+
+    
+# Folders
+WEB_ROOT = r"C:\MyWebsite"
+DATA_FOLDER = r"C:\MyWebsite"
+
+DATA_FILE = os.path.join(DATA_FOLDER, "visitors.txt")
+JSON_FILE = os.path.join(DATA_FOLDER, "visitors.json")
+
+os.makedirs(DATA_FOLDER, exist_ok=True)
+
+# Prevent simultaneous writes from interfering with each other
+data_lock = threading.Lock()
+
+def current_time():
+    return datetime.now().astimezone().strftime(
+        "%Y-%m-%d %H:%M:%S %Z"
+    )
+
+def load_visitors():
+    if not os.path.exists(JSON_FILE):
+        return []
+
+    with open(JSON_FILE, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+def save_visitors(visitors):
+    with open(JSON_FILE, "w", encoding="utf-8") as file:
+        json.dump(visitors, file, indent=4, ensure_ascii=False)
+
+def identify_browser(ua):
+
+    if "Edg/" in ua:
+        browser = "Microsoft Edge"
+        version = ua.split("Edg/")[1].split()[0]
+
+    elif "OPR/" in ua:
+        browser = "Opera"
+        version = ua.split("OPR/")[1].split()[0]
+
+    elif "Firefox/" in ua:
+        browser = "Firefox"
+        version = ua.split("Firefox/")[1].split()[0]
+
+    elif "Chrome/" in ua:
+        browser = "Google Chrome"
+        version = ua.split("Chrome/")[1].split()[0]
+
+    elif "Safari/" in ua:
+        browser = "Safari"
+        version = ua.split("Version/")[1].split()[0] if "Version/" in ua else "Unknown"
+
+    else:
+        browser = "Unknown"
+        version = "Unknown"
+
+    if "Windows NT 10.0" in ua:
+        os_name = "Windows 10/11 (undetermined)"
+    elif "Windows NT 6.3" in ua:
+        os_name = "Windows 8.1"
+    elif "Windows NT 6.2" in ua:
+        os_name = "Windows 8"
+    elif "Windows NT 6.1" in ua:
+        os_name = "Windows 7"
+    elif "Android" in ua:
+        os_name = "Android"
+    elif "iPhone" in ua or "iPad" in ua:
+        os_name = "iOS"
+    elif "Mac OS X" in ua:
+        os_name = "macOS"
+    elif "Linux" in ua:
+        os_name = "Linux"
+    else:
+        os_name = "Unknown"
+
+    if "Win64" in ua or "x86_64" in ua or "x64" in ua:
+        architecture = "64-bit"
+    elif "Win32" in ua or "i686" in ua:
+        architecture = "32-bit"
+    else:
+        architecture = "Unknown"
+
+    return browser, version, os_name, architecture
+
+class MyHandler(http.server.SimpleHTTPRequestHandler):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=WEB_ROOT, **kwargs)
+
+    def get_visitor_id(self):
+
+        cookies = SimpleCookie()
+        cookies.load(self.headers.get("Cookie", ""))
+
+        if "visitor_id" in cookies:
+            return cookies["visitor_id"].value, False
+
+        return uuid.uuid4().hex, True
+
+    
+# Clean URLs: automatically append .html
+    def translate_path(self, path):
+        path = super().translate_path(path)
+
+        if not os.path.exists(path):
+            if os.path.isfile(path + ".html"):
+                path += ".html"
+
+        return path
+
+    
+    def do_GET(self):
+
+        self.visitor_id, self.new_visitor = self.get_visitor_id()
+
+        if self.new_visitor:
+
+            ua = self.headers.get("User-Agent", "Unknown")
+
+            browser, version, os_name, architecture = identify_browser(ua)
+
+            visitor = {
+                "visitor_id": self.visitor_id,
+                "ip": self.client_address[0],
+                "browser": browser,
+                "browser_version": version,
+                "operating_system": os_name,
+                "architecture": architecture,
+                "platform_version_hint": self.headers.get(
+                    "Sec-CH-UA-Platform-Version", "Not provided"
+                ),
+                "language": self.headers.get("Accept-Language", "Unknown"),
+                "referer": self.headers.get("Referer", "Direct"),
+                "page": urlsplit(self.path).path,
+                "date": current_time(),
+                "location": None
+            }
+
+            # Save to JSON
+            with data_lock:
+                visitors = load_visitors()
+                visitors.append(visitor)
+                save_visitors(visitors)
+
+            # Save to human-readable text
+            with open(DATA_FILE, "a", encoding="utf-8") as file:
+
+                file.write("\n")
+                file.write("=" * 55 + "\n")
+                file.write("NEW VISITOR\n")
+                file.write("=" * 55 + "\n")
+
+                for key, value in visitor.items():
+                    file.write(
+                        f"{key.replace('_', ' ').title()}: {value}\n"
+                    )
+
+                file.write("=" * 55 + "\n")
+
+            print("New visitor:", browser, "-", self.client_address[0])
+
+        super().do_GET()
+
+    def end_headers(self):
+
+        self.send_header(
+            "Accept-CH",
+            "Sec-CH-UA-Platform-Version, Sec-CH-UA-Arch, Sec-CH-UA-Bitness"
+        )
+
+        if getattr(self, "new_visitor", False):
+            self.send_header(
+                "Set-Cookie",
+                f"visitor_id={self.visitor_id}; Max-Age=31536000; "
+                "Path=/; HttpOnly; SameSite=Lax"
+            )
+
+        super().end_headers()
+
+server = http.server.ThreadingHTTPServer(
+    ("192.168.1.208", 55555), MyHandler
+)
+
+print("Website running at http://192.168.1.208:55555")
+print("Visitor data saved to:", DATA_FILE)
+print("JSON data saved to:", JSON_FILE)
+
+server.serve_forever()
