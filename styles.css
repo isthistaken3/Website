@@ -110,5 +110,8 @@ change to dark orange after hovering.*/
 div {
   margin-top: 20px;
   margin-bottom: 20px;
-  background-color:gray;
+}
+
+.gray-div {
+  background-color: gray;
 }
