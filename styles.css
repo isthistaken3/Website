@@ -106,3 +106,9 @@ change to dark orange after hovering.*/
   align-items: center;
   gap: 20px;
 }
+
+div {
+  margin-top: 20px;
+  margin-bottom: 20px;
+  background-color:gray;
+}
