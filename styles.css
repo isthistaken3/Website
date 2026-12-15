@@ -58,7 +58,6 @@ and ID:hover with hover color. Do not modify .button
   text-decoration: none;
   display: inline-block;
   border-radius: 4px;
-  cursor: pointer;
   border-radius: 15px;
   transition-duration: 0.35s;
   font-family: "MySegoe", sans-serif;
@@ -107,12 +106,37 @@ change to dark orange after hovering.*/
   gap: 20px;
 }
 
-div {
-  margin-top: 20px;
-  margin-bottom: 20px;
+.container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
 }
 
-.gray-div {
-  background-color: gray;
-  height: 20px;
+.box {
+    height: 500px;
+    background-color: lightskyblue;
+    border-radius: 10px;
+    padding: 20px;
+    box-sizing: border-box;
+    font-size: 17px;
+    color: black;
+    transition: transform 0.15s, background-color 0.55s;
+}
+
+.box:hover {
+    background-color: deepskyblue;
+    transform: scale(1.02);
+}
+
+button {
+    font-family: "MySegoe", sans-serif;
+    background-color: yellow;
+    border-radius: 35px;
+    padding: 10px 20px;
+    font-size: 15px;
+}
+
+button:hover {
+    background-color: gold;
+    transition-duration: 0.55s;
 }
