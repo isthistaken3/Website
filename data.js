@@ -1,32 +1,6 @@
-//async function readData() {
-   // let response = await fetch("visitors.json");
-  //  let data = await response.json();
- //   const paragraph = document.getElementById("data");
-  //  paragraph.textContent = JSON.stringify(data);
-//}
-
-
-
-///readData();
-//document.getElementById("data");
-
-//const response = await fetch('visitors.json');
-//const visitors = await response.json();
-
-//new Chart(document.getElementById('visitorChart'), {
-    //type: 'pie',
-  //  data: {
-    //    labels: Object.keys(visitors.browsers),
-   //     datasets: [{
-  //          data: Object.values(visitors.browsers)
-  //      }]
-//    }
-//});
-//
-//document.getElementById("test").textContent = "Random visitor's IP: " + visitors.ip;
 
 async function loadVisitorData() {
-    const testOutput = document.getElementById("test");
+    const status = document.getElementById("visitorDataStatus");
 
     try {
         const response = await fetch("visitors.json");
@@ -35,11 +9,11 @@ async function loadVisitorData() {
         }
 
         const visitors = await response.json();
-        if (!Array.isArray(visitors) || visitors.length === 0) {
-            throw new Error("Visitor data is empty or has an unexpected format");
+        if (!Array.isArray(visitors)) {
+            throw new Error("Visitor data has an unexpected format");
         }
 
-        testOutput.textContent = `Visitor IP: ${visitors[0].ip || "Unavailable"}`;
+        document.getElementById("visitorCount").textContent = visitors.length;
 
         const browserCounts = visitors.reduce((counts, visitor) => {
             const browser = visitor.browser || "Unknown";
@@ -54,11 +28,127 @@ async function loadVisitorData() {
                 datasets: [{
                     data: Object.values(browserCounts)
                 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: 10
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 12,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            font: {
+                                size: 13,
+                                family: "MySegoe"
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const operatingSystemCounts = visitors.reduce((counts, visitor) => {
+            const operatingSystem = visitor.operating_system || "Unknown";
+            counts[operatingSystem] = (counts[operatingSystem] || 0) + 1;
+            return counts;
+        }, {});
+
+        new Chart(document.getElementById("operatingSystemChart"), {
+            type: "pie",
+            data: {
+                labels: Object.keys(operatingSystemCounts),
+                datasets: [{
+                    data: Object.values(operatingSystemCounts),
+                    backgroundColor: [
+                        "rgba(54, 162, 235, 0.85)",
+                        "rgba(255, 159, 64, 0.85)",
+                        "rgba(75, 192, 192, 0.85)",
+                        "rgba(153, 102, 255, 0.85)",
+                        "rgba(255, 99, 132, 0.85)",
+                        "rgba(201, 203, 207, 0.85)"
+                    ],
+                    borderColor: "rgba(255, 255, 255, 0.9)",
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: 10
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 12,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            font: {
+                                size: 13,
+                                family: "MySegoe"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label(context) {
+                                const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
+                                const percentage = total ? (context.raw / total * 100).toFixed(1) : "0.0";
+                                return `${context.label}: ${context.raw} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById("visitorCountChart"), {
+            type: "line",
+            data: {
+                labels: visitors.map((visitor, index) => {
+                    const match = visitor.date?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                    return match ? `${match[2]}/${match[3]}` : `Entry ${index + 1}`;
+                }),
+                datasets: [{
+                    label: "Total entries",
+                    data: visitors.map((visitor, index) => index + 1),
+                    borderColor: "rgb(0, 100, 180)",
+                    backgroundColor: "rgba(0, 100, 180, 0.2)",
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 6,
+                            maxRotation: 0,
+                            minRotation: 0
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Total entries"
+                        }
+                    }
+                }
             }
         });
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        testOutput.textContent = `Unable to load visitor data: ${message}`;
+        status.textContent = `Unable to load visitor data: ${message}`;
         console.error("Unable to load visitor data", error);
     }
 }

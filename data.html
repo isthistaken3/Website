@@ -22,17 +22,30 @@
 <button onclick="window.print()">I will help support you.</button>
 <br>
 <br>
-<p id="test" style="color:white;"></p>
 <div class="container">
     <div class="box">
-        Browsers
-        <canvas id="visitorChart"></canvas>
+        <h2>Browsers</h2>
+        <div class="browser-chart">
+            <canvas id="visitorChart" aria-label="Visitor browsers" role="img"></canvas>
+        </div>
     </div>
-    <div class="box">Div 2</div>
+    <div class="box">
+        <h2>Operating systems</h2>
+        <div class="os-chart">
+            <canvas id="operatingSystemChart" aria-label="Visitor operating systems" role="img"></canvas>
+        </div>
+    </div>
     <div class="box">Div 3</div>
     <div class="box">Div 4</div>
     <div class="box">Div 5</div>
-    <div class="box">Div 6</div>
+    <div class="box">
+        <h2>Visitors over time</h2>
+        <p>Current total: <strong id="visitorCount">Loading...</strong></p>
+        <div class="visitor-count-chart">
+            <canvas id="visitorCountChart" aria-label="Cumulative visitor entries over time" role="img"></canvas>
+        </div>
+        <p id="visitorDataStatus" role="status" aria-live="polite"></p>
+    </div>
 </div>
 <p class="center-text" style="font-size: 30px;">The earliest data is at the top, and the latest data is at the bottom. You should see your collected information at the very bottom. Scroll down!&#x2B07&#x2B07&#x2B07&#x2B07&#x2B07</p>
 <p id="data" style="color:white;"></p>

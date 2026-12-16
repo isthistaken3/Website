@@ -6,7 +6,7 @@ Visitor Id: b5a22ac92b5d455a95303d76a79a26ad
 Ip: 192.168.1.208
 Browser: Microsoft Edge
 Browser Version: 158.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en-US,en;q=0.9
@@ -149,7 +149,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: d9d376406cc74f6fb0ae10379ecec9e0
 Ip: 128.1.132.17
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -166,7 +166,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 177384663c8a4c3ba90aebdb6dd34ac4
 Ip: 128.1.132.17
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -183,7 +183,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a39f7289b02d4319bda53d7c99885190
 Ip: 128.1.132.17
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -200,7 +200,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 07c793705051472cac4820e5950f2af4
 Ip: 161.35.67.86
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -217,7 +217,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 143ebdb9e06549a2afbed98a0b66bede
 Ip: 161.35.67.86
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -268,7 +268,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: f96cbc1759ba4173a6d33993cf60d15b
 Ip: 18.116.101.220
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -287,7 +287,7 @@ Visitor Id: e75052691289465e99bbfbe7d3123e37
 Ip: 192.168.1.208
 Browser: Microsoft Edge
 Browser Version: 158.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en-US,en;q=0.9
@@ -455,7 +455,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b5850e7d55c94b5085196e0b1519bdab
 Ip: 183.204.62.121
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -472,7 +472,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a54156d28dce4cf680e8da452b6a727b
 Ip: 47.251.89.134
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 114.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -608,7 +608,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 9c96ffcb810441c8924776f68d8981c9
 Ip: 3.129.187.38
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -625,7 +625,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 075c7ce3ce37427fb49955ffc8a8081a
 Ip: 3.129.187.38
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -642,7 +642,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: d766519438c148379a582c9a05ab66a0
 Ip: 216.162.95.116
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 154.0.0.0
 Operating System: Unknown
 Architecture: 64-bit
@@ -659,7 +659,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: ff2b0a9af6da4ae195b8f117eac837ef
 Ip: 216.162.95.116
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 156.0.0.0
 Operating System: Unknown
 Architecture: 64-bit
@@ -676,7 +676,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 8fd873bb098b4d5ab266fec27e91b015
 Ip: 216.162.95.116
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 156.0.0.0
 Operating System: Unknown
 Architecture: 64-bit
@@ -695,7 +695,7 @@ Visitor Id: 15e7404c0ea94dd4b7c6945554a1565e
 Ip: 216.162.95.116
 Browser: Microsoft Edge
 Browser Version: 158.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en-US,en;q=0.9
@@ -710,9 +710,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 04efbfa6ac3440ee9f099939b73a1d9e
 Ip: 71.6.134.234
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -727,9 +727,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: cd652b98e1e8496194f2da3e051cdf8a
 Ip: 71.6.134.234
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -744,7 +744,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 1accc80041be47d0bd52fb125bdf3929
 Ip: 73.165.246.61
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 158.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -812,7 +812,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: e5083199b9624eb7a97bf77ef1b40169
 Ip: 183.204.62.121
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -863,7 +863,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2b4d28089e40454bbc15be94a8ae1cb6
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -880,7 +880,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: e93e33fb4a2b4681ae5a248baedab33f
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1033,7 +1033,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: c09989120632460bb45dbbea52944705
 Ip: 148.153.188.246
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 86.0.4
 Operating System: Linux
 Architecture: 64-bit
@@ -1050,7 +1050,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: ac12a6bdae7e47b5980695dc88c4edad
 Ip: 148.153.188.246
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 86.0.4
 Operating System: Linux
 Architecture: 64-bit
@@ -1067,7 +1067,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2071025105154bba98036c51cee7aa82
 Ip: 148.153.188.246
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 86.0.4
 Operating System: Linux
 Architecture: 64-bit
@@ -1084,7 +1084,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 8b73980b6b474d988c374f0c898fe7fb
 Ip: 148.153.188.246
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 86.0.4
 Operating System: Linux
 Architecture: 64-bit
@@ -1101,7 +1101,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: cdbb58d1cab944a7b7f6bc7cb3d344e7
 Ip: 148.153.188.246
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 86.0.4
 Operating System: Linux
 Architecture: 64-bit
@@ -1254,7 +1254,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: c36b5a416ec444e78bdc0c1d1d3fb82b
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1288,7 +1288,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 69040cd0582843be9b17960f0c4afb6a
 Ip: 137.184.99.145
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -1305,7 +1305,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b1113b60211246a38741254fcb7a2683
 Ip: 137.184.99.145
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -1339,9 +1339,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2697f20b9ebc453d8b6d4c6f6c77220d
 Ip: 71.6.134.232
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -1356,9 +1356,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 065a13d29d0d4882af11da412a7dd738
 Ip: 71.6.134.232
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -1373,7 +1373,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2127abf70c014c00ade6091b170c0060
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1390,7 +1390,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 66e299c0bc9c4d1fb7b9bfebb07e3152
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1577,7 +1577,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b5609d11bc9a4f8d9362f4927bfb7e7a
 Ip: 66.175.213.4
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 108.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1730,7 +1730,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: f849de30c8924f349e69c631449c7f0b
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1764,7 +1764,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: baaab84d0ac540308b841934491c03f7
 Ip: 71.6.135.131
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 41.0.2228.0
 Operating System: Windows 7
 Architecture: Unknown
@@ -1781,9 +1781,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: dd85e48fbb3c40a1a65a010c10f5d76b
 Ip: 71.6.135.131
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 102.0.5005.63
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -1798,7 +1798,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 3525bdd0a7af4da39fd30e661232a8b3
 Ip: 66.92.19.76
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1815,7 +1815,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 0afbded08d3648fba8deb8d32721e585
 Ip: 98.96.240.227
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 114.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1832,7 +1832,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: d1207bad9de0409788aadc45c45fda86
 Ip: 183.204.62.122
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -1849,7 +1849,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 4d2f22309ce04a409279acad62101f85
 Ip: 147.182.176.35
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -1866,7 +1866,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 1daf968896cd405994dd23f51d7da0b6
 Ip: 147.182.176.35
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -2002,7 +2002,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: e55df8eb77bc4ea89c228aa682c96157
 Ip: 18.116.101.220
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -2121,7 +2121,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 87ef4ec31ab74448bea86e417637d6d3
 Ip: 118.193.73.8
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 17.0.963.56
 Operating System: macOS
 Architecture: Unknown
@@ -2155,7 +2155,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a2df7d57aab2418d986d70c8e4713aff
 Ip: 118.26.38.29
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -2172,7 +2172,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 5dfd2e131b984d03a183c6784d13b7b8
 Ip: 118.26.38.29
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -2189,7 +2189,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 4fb9cabb93ef4c8ea4ad36af2c0b764c
 Ip: 118.26.38.29
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -2206,7 +2206,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: db62bebb018e446496189f0612e2736e
 Ip: 52.167.144.66
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -2223,7 +2223,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a14cf440d55e42a9bbdb00e1bd986cbb
 Ip: 52.167.144.139
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -2240,7 +2240,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 61fdaf7d15db413ba99969954fd93580
 Ip: 3.131.220.121
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -2259,7 +2259,7 @@ Visitor Id: b08a56c786844eadb73d3ca5b1ea0ff3
 Ip: 216.162.95.116
 Browser: Microsoft Edge
 Browser Version: 158.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en-US,en;q=0.9
@@ -2274,7 +2274,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: c0567197992c416497ede2d004509cd3
 Ip: 52.167.144.156
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -2291,7 +2291,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 50f63a5f4a604e539b2daf863fedc3e8
 Ip: 207.46.13.64
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -2563,7 +2563,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 5b169796754345a5800b572eef84964c
 Ip: 64.225.76.147
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -2580,7 +2580,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: c5804a325e8e4def89a15c35a032ab9a
 Ip: 64.225.76.147
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -2648,7 +2648,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: ce3d8df4477a4e4184253712b9d95894
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -2886,9 +2886,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: e6e1f1736d444d8190f96abeef11a240
 Ip: 192.34.56.252
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -2903,9 +2903,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 093bd043f2534c1995ea75597c58aaf9
 Ip: 192.34.56.252
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -2920,9 +2920,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: f2319a59de964d1e8de5a951d8d7462f
 Ip: 192.34.56.252
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -2937,9 +2937,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: ca5ec10d157d4a51b7a21c75af7ed0b4
 Ip: 192.34.56.252
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -2954,9 +2954,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 02f75efda867463bbe524a9cf77ebcf2
 Ip: 192.34.56.252
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -2971,9 +2971,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: a60a1d67917a47f38269293d4e652b90
 Ip: 192.34.56.252
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3124,7 +3124,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b68a233b2d2e4a50a115d0d1c1684925
 Ip: 52.167.144.66
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -3141,7 +3141,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 16bb2a6170f54964b4d4ac81d577e30c
 Ip: 40.77.167.25
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -3160,7 +3160,7 @@ Visitor Id: 7e0a14f9d79a4c8d8eaed76e1e215522
 Ip: 194.187.179.197
 Browser: Firefox
 Browser Version: 65.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en;q=0.7,en-US;q=0.3
@@ -3177,7 +3177,7 @@ Visitor Id: 4a3755fea3bb4712bf62fdf6473fe16d
 Ip: 194.187.179.188
 Browser: Firefox
 Browser Version: 65.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en;q=0.7,en-US;q=0.3
@@ -3192,7 +3192,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 132674f6c93c49c787d6adf6f4a04f2a
 Ip: 165.227.62.247
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 41.0.2228.0
 Operating System: Windows 7
 Architecture: Unknown
@@ -3209,9 +3209,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: b73c19a7b59547c2aed7acb8e809aa03
 Ip: 165.227.62.247
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 102.0.5005.63
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3226,7 +3226,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 0249fdf5435241fabfca272b9b00ae8f
 Ip: 52.167.144.172
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -3243,7 +3243,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: aa51ee77f3eb468c9deb7b5d35a3ca4e
 Ip: 18.218.118.203
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -3260,7 +3260,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 10668aff6cbd46dba3713e1cc91ff008
 Ip: 40.77.167.14
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -3277,7 +3277,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 03fdcc6172564cd79b718b27de4e966a
 Ip: 52.167.144.172
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -3481,7 +3481,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 22783363f4df463e9eb29a4785a06f52
 Ip: 3.129.187.38
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -3498,7 +3498,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 7774e3686a1041639b6669094c8cbfcc
 Ip: 3.129.187.38
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -3515,9 +3515,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 51762a3dc9e94754aa03ae8d47a228a2
 Ip: 193.8.186.31
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 140.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: en-US,en;q=0.9
@@ -3532,7 +3532,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: d605fa0800c44d59bc81946c18e137b5
 Ip: 134.122.57.145
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -3549,7 +3549,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 206f3841001846a4b873542f3edb68d8
 Ip: 134.122.57.145
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -3600,7 +3600,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b9cb73350238490c9665551f8ffdb055
 Ip: 3.131.220.121
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -3617,7 +3617,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 382ed34c61f8493ab686798f9fb30838
 Ip: 3.131.220.121
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -3634,9 +3634,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 3be0cc29f0c3476fb3ebde1ff61ce45b
 Ip: 203.55.131.5
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3651,9 +3651,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 8397be17354a4dc59b7673edb7a048c4
 Ip: 203.55.131.5
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3787,9 +3787,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: e33faa3be83c450eae8a156a5e5771c2
 Ip: 71.6.134.230
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3804,9 +3804,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 85c84285af514c4a8c23ce39534d49e8
 Ip: 71.6.134.230
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3838,7 +3838,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 084c56c449db448297c9eb41b0689480
 Ip: 43.106.94.20
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 76.0.3809.132
 Operating System: macOS
 Architecture: Unknown
@@ -3857,7 +3857,7 @@ Visitor Id: 231b661d85eb49279043df8c398ffa40
 Ip: 43.106.94.20
 Browser: Unknown
 Browser Version: Unknown
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -3889,7 +3889,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: dfe068f5544b4244acd385fdd56b6d08
 Ip: 171.108.182.247
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -3906,7 +3906,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 3a86184980f548f4b243d6ae23dd93bc
 Ip: 124.88.113.80
-Browser: Google Chrome
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -3949,5 +3949,56 @@ Language: en-US,en;q=0.5
 Referer: http://173.75.227.87:55555/
 Page: /favicon.ico
 Date: 2026-12-14 21:01:58 Eastern Standard Time
+Location: None
+=======================================================
+
+=======================================================
+NEW VISITOR
+=======================================================
+Visitor Id: c3fe2875e8f842df9307e74b4f7a6b4f
+Ip: 192.168.1.208
+Browser: Unknown, probably bot
+Browser Version: Unknown
+Operating System: Windows 10/11
+Architecture: Unknown
+Platform Version Hint: Not provided
+Language: Unknown
+Referer: Direct
+Page: /data
+Date: 2026-12-15 20:41:18 Eastern Standard Time
+Location: None
+=======================================================
+
+=======================================================
+NEW VISITOR
+=======================================================
+Visitor Id: 2bf51f2dc62544beaeba5a4cd14c9583
+Ip: 192.168.1.208
+Browser: G____ Chro - weirdo's browser
+Browser Version: 150.0.7871.250
+Operating System: Windows 10/11
+Architecture: 64-bit
+Platform Version Hint: Not provided
+Language: en-US
+Referer: Direct
+Page: /data
+Date: 2026-12-15 20:41:23 Eastern Standard Time
+Location: None
+=======================================================
+
+=======================================================
+NEW VISITOR
+=======================================================
+Visitor Id: eb8dd11ef9ce496199713795dedf1df7
+Ip: 192.168.1.208
+Browser: G____ Chro - weirdo's browser
+Browser Version: 150.0.7871.250
+Operating System: Windows 10/11
+Architecture: 64-bit
+Platform Version Hint: Not provided
+Language: en-US
+Referer: Direct
+Page: /data
+Date: 2026-12-15 20:47:28 Eastern Standard Time
 Location: None
 =======================================================

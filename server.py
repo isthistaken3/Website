@@ -53,7 +53,7 @@ def identify_browser(ua):
         version = ua.split("Firefox/")[1].split()[0]
 
     elif "Chrome/" in ua:
-        browser = "Google Chrome"
+        browser = "G***le Chr**e"
         version = ua.split("Chrome/")[1].split()[0]
 
     elif "Safari/" in ua:
@@ -61,11 +61,11 @@ def identify_browser(ua):
         version = ua.split("Version/")[1].split()[0] if "Version/" in ua else "Unknown"
 
     else:
-        browser = "Unknown"
+        browser = "Unknown bot"
         version = "Unknown"
 
     if "Windows NT 10.0" in ua:
-        os_name = "Windows 10/11 (undetermined)"
+        os_name = "Windows 10/11"
     elif "Windows NT 6.3" in ua:
         os_name = "Windows 8.1"
     elif "Windows NT 6.2" in ua:

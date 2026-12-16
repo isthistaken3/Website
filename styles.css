@@ -123,6 +123,24 @@ change to dark orange after hovering.*/
     transition: transform 0.15s, background-color 0.55s;
 }
 
+.visitor-count-chart {
+    position: relative;
+    width: 100%;
+    height: 270px;
+}
+
+.browser-chart {
+    position: relative;
+    width: 100%;
+    height: 380px;
+}
+
+.os-chart {
+    position: relative;
+    width: 100%;
+    height: 380px;
+}
+
 .box:hover {
     background-color: deepskyblue;
     transform: scale(1.02);
