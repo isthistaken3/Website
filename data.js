@@ -2,6 +2,9 @@
 async function loadVisitorData() {
     const status = document.getElementById("visitorDataStatus");
 
+    const categoryLabel = value =>
+        !value || value === "Unknown" ? "Unknown (bot)" : value;
+
     try {
         const response = await fetch("visitors.json");
         if (!response.ok) {
@@ -16,7 +19,7 @@ async function loadVisitorData() {
         document.getElementById("visitorCount").textContent = visitors.length;
 
         const browserCounts = visitors.reduce((counts, visitor) => {
-            const browser = visitor.browser || "Unknown";
+            const browser = categoryLabel(visitor.browser);
             counts[browser] = (counts[browser] || 0) + 1;
             return counts;
         }, {});
@@ -53,7 +56,7 @@ async function loadVisitorData() {
         });
 
         const operatingSystemCounts = visitors.reduce((counts, visitor) => {
-            const operatingSystem = visitor.operating_system || "Unknown";
+            const operatingSystem = categoryLabel(visitor.operating_system);
             counts[operatingSystem] = (counts[operatingSystem] || 0) + 1;
             return counts;
         }, {});

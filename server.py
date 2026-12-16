@@ -38,6 +38,9 @@ def save_visitors(visitors):
     with open(JSON_FILE, "w", encoding="utf-8") as file:
         json.dump(visitors, file, indent=4, ensure_ascii=False)
 
+def visitor_category(value):
+    return "Unknown (bot)" if value == "Unknown" else value
+
 def identify_browser(ua):
 
     if "Edg/" in ua:
@@ -61,7 +64,7 @@ def identify_browser(ua):
         version = ua.split("Version/")[1].split()[0] if "Version/" in ua else "Unknown"
 
     else:
-        browser = "Unknown bot"
+        browser = "Unknown"
         version = "Unknown"
 
     if "Windows NT 10.0" in ua:
@@ -132,10 +135,10 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             visitor = {
                 "visitor_id": self.visitor_id,
                 "ip": self.client_address[0],
-                "browser": browser,
+                "browser": visitor_category(browser),
                 "browser_version": version,
-                "operating_system": os_name,
-                "architecture": architecture,
+                "operating_system": visitor_category(os_name),
+                "architecture": visitor_category(architecture),
                 "platform_version_hint": self.headers.get(
                     "Sec-CH-UA-Platform-Version", "Not provided"
                 ),
