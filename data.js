@@ -111,6 +111,62 @@ async function loadVisitorData() {
             }
         });
 
+        const architectureCounts = visitors.reduce((counts, visitor) => {
+            const architecture = categoryLabel(visitor.architecture);
+            counts[architecture] = (counts[architecture] || 0) + 1;
+            return counts;
+        }, {});
+
+        new Chart(document.getElementById("architectureChart"), {
+            type: "pie",
+            data: {
+                labels: Object.keys(architectureCounts),
+                datasets: [{
+                    data: Object.values(architectureCounts),
+                    backgroundColor: [
+                        "rgba(54, 162, 235, 0.85)",
+                        "rgba(255, 159, 64, 0.85)",
+                        "rgba(75, 192, 192, 0.85)",
+                        "rgba(153, 102, 255, 0.85)",
+                        "rgba(255, 99, 132, 0.85)",
+                        "rgba(201, 203, 207, 0.85)"
+                    ],
+                    borderColor: "rgba(255, 255, 255, 0.9)",
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: 10
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 12,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            font: {
+                                size: 13,
+                                family: "MySegoe"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label(context) {
+                                const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
+                                const percentage = total ? (context.raw / total * 100).toFixed(1) : "0.0";
+                                return `${context.label}: ${context.raw} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
         new Chart(document.getElementById("visitorCountChart"), {
             type: "line",
             data: {
