@@ -17,3 +17,25 @@ document.addEventListener("mouseout", function(event) {
         }
     }
 });
+
+// D1 database connection test
+
+if (new URL(request.url).pathname === "/db-test") {
+    try {
+        const result = await env.DB.prepare(
+            "SELECT 1 AS connected, datetime('now') AS database_time"
+        ).first();
+
+        return Response.json({
+            success: true,
+            message: "D1 database connection successful!",
+            database: result
+        });
+
+    } catch (error) {
+        return Response.json({
+            success: false,
+            error: error.message
+        }, { status: 500 });
+    }
+}
