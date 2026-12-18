@@ -1,12 +1,12 @@
 // wrangler.jsonc
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "my-worker",
+  "name": "get",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-05",
 
   "assets": {
-    "directory": "./dist",
+    "directory": "./",
     "binding": "ASSETS",
     "run_worker_first": true
   },
@@ -14,8 +14,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "my-database",
-      "database_id": "YOUR_DATABASE_ID"
+      "database_name": "visitors",
+      "database_id": "d2aab38d-2102-4d23-b5f1-845899315310"
     }
   ]
 }
