@@ -3166,7 +3166,7 @@
     {
         "visitor_id": "2978e407b53143f8936e558523bd204e",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3180,7 +3180,7 @@
     {
         "visitor_id": "80d3b6b1fe7b4322bd8c0a9bb4464ebd",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3194,7 +3194,7 @@
     {
         "visitor_id": "13349b0a880246d6be66f2d376a88a14",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3208,7 +3208,7 @@
     {
         "visitor_id": "9b54c2cb5ff741b1be371022f2cbc7a6",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3222,7 +3222,7 @@
     {
         "visitor_id": "a1dbbe6495484b8185fc1d2e7ebde7e1",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3236,7 +3236,7 @@
     {
         "visitor_id": "f2ad3765e6df48ce9dd51db3d3ffbdde",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3250,7 +3250,7 @@
     {
         "visitor_id": "bf75b3c8a7a34add90a0c92592141bff",
         "ip": "193.176.31.244",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3264,7 +3264,7 @@
     {
         "visitor_id": "2cf187a30c6344fd880118d6a06dac44",
         "ip": "8.216.6.154",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3278,7 +3278,7 @@
     {
         "visitor_id": "506821c9bf0c488bad9c7db2645238ea",
         "ip": "183.204.62.122",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "120.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3292,7 +3292,7 @@
     {
         "visitor_id": "4d168fa81f8649199a7c7b4e358abd38",
         "ip": "98.96.240.227",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "114.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3306,7 +3306,7 @@
     {
         "visitor_id": "2d5cc14a7d534a4091213139394ad775",
         "ip": "52.167.144.65",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "116.0.1938.76",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3320,7 +3320,7 @@
     {
         "visitor_id": "4a9e2f2282bb4a8a81fafdcfe3efd104",
         "ip": "52.167.144.212",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "116.0.1938.76",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3334,7 +3334,7 @@
     {
         "visitor_id": "449109912e72414fb60bfb3311aefc42",
         "ip": "18.116.101.220",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "126.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3348,7 +3348,7 @@
     {
         "visitor_id": "386a61813639480b820563477def4dc8",
         "ip": "18.116.101.220",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "126.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3362,7 +3362,7 @@
     {
         "visitor_id": "8ab947d583bc4a9997b310154bcb0da0",
         "ip": "152.32.181.108",
-        "browser": "Microsoft Edge, best browser of all time",
+        "browser": "Microsoft Edge",
         "browser_version": "120.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3376,7 +3376,7 @@
     {
         "visitor_id": "b7232508a41442d383dbf44c42176e81",
         "ip": "152.32.181.108",
-        "browser": "Microsoft Edge, best browser of all time",
+        "browser": "Microsoft Edge",
         "browser_version": "120.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3390,7 +3390,7 @@
     {
         "visitor_id": "0566d12346d84e84a94d21660d224636",
         "ip": "152.32.181.108",
-        "browser": "Microsoft Edge, best browser of all time",
+        "browser": "Microsoft Edge",
         "browser_version": "120.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3404,7 +3404,7 @@
     {
         "visitor_id": "dc5b0c61d46c4882a3919e8528184186",
         "ip": "152.32.181.108",
-        "browser": "Microsoft Edge, best browser of all time",
+        "browser": "Microsoft Edge",
         "browser_version": "120.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3418,7 +3418,7 @@
     {
         "visitor_id": "87fd9c7dda494dafa7d9331811022319",
         "ip": "152.32.181.108",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3432,7 +3432,7 @@
     {
         "visitor_id": "21c2f51e17f94a98b44e478592a9198c",
         "ip": "152.32.181.108",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "17.0.963.56",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3446,7 +3446,7 @@
     {
         "visitor_id": "f2ff4404c1ce4defad2e25810c9ef613",
         "ip": "165.227.62.247",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "41.0.2228.0",
         "operating_system": "Windows 7",
         "architecture": "Unknown",
@@ -3460,9 +3460,9 @@
     {
         "visitor_id": "07052d902c7c4d789a8147814e671114",
         "ip": "165.227.62.247",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "102.0.5005.63",
-        "operating_system": "Windows 10/11 (undetermined)",
+        "operating_system": "Windows 10/11",
         "architecture": "64-bit",
         "platform_version_hint": "Not provided",
         "language": "Unknown",
@@ -3474,7 +3474,7 @@
     {
         "visitor_id": "56737626234942e78174be1e2859644e",
         "ip": "167.99.90.86",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "153.0.0.0",
         "operating_system": "Linux",
         "architecture": "64-bit",
@@ -3488,7 +3488,7 @@
     {
         "visitor_id": "842437d6156d402e94d65fcdc86891fa",
         "ip": "167.99.90.86",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "153.0.0.0",
         "operating_system": "Linux",
         "architecture": "64-bit",
@@ -3502,7 +3502,7 @@
     {
         "visitor_id": "222ab095ec3d4fa7b5a0454f8f5d27d5",
         "ip": "87.236.176.10",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3516,7 +3516,7 @@
     {
         "visitor_id": "0aa568e35388411ead6995a2b0e21104",
         "ip": "195.96.139.7",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3530,7 +3530,7 @@
     {
         "visitor_id": "1888bfa569aa463aa82efe74d51efb18",
         "ip": "3.130.168.2",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "126.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3544,7 +3544,7 @@
     {
         "visitor_id": "38ea9147c7ef457ba4ce5e75346b0eb9",
         "ip": "3.130.168.2",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "126.0.0.0",
         "operating_system": "macOS",
         "architecture": "Unknown",
@@ -3558,7 +3558,7 @@
     {
         "visitor_id": "f519b3637d72434c8e32dbf9d952cf8b",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3572,7 +3572,7 @@
     {
         "visitor_id": "4126bfce6f2c45bf83c4bb7ef803922b",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3586,7 +3586,7 @@
     {
         "visitor_id": "d047b699a4f4405fbc5107ffd7c8577a",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3600,7 +3600,7 @@
     {
         "visitor_id": "a7a2b3123ac847779345ef1b3c239ede",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3614,7 +3614,7 @@
     {
         "visitor_id": "ec540197ae934806b4e7e3defec50b3e",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3628,7 +3628,7 @@
     {
         "visitor_id": "a09732b084b0481fb5e0b7e33a8f35b4",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3642,7 +3642,7 @@
     {
         "visitor_id": "001b89868d514d969afb5f36c04234c4",
         "ip": "185.223.235.49",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3656,7 +3656,7 @@
     {
         "visitor_id": "7213fd6e69dd403fb83397454bc9a2bc",
         "ip": "86.54.31.32",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "41.0.2228.0",
         "operating_system": "Windows 7",
         "architecture": "Unknown",
@@ -3670,9 +3670,9 @@
     {
         "visitor_id": "8d295eea585140eda0c109d2514fdb63",
         "ip": "86.54.31.32",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "102.0.5005.63",
-        "operating_system": "Windows 10/11 (undetermined)",
+        "operating_system": "Windows 10/11",
         "architecture": "64-bit",
         "platform_version_hint": "Not provided",
         "language": "Unknown",
@@ -3684,7 +3684,7 @@
     {
         "visitor_id": "46494673421e4ef1a05e7d46e0f24542",
         "ip": "156.225.1.35",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",
@@ -3698,7 +3698,7 @@
     {
         "visitor_id": "399cda4f818d4499b6d26f104f6769de",
         "ip": "156.225.1.35",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "49.0.2623.112",
         "operating_system": "Windows 7",
         "architecture": "Unknown",
@@ -3712,7 +3712,7 @@
     {
         "visitor_id": "0e336f3d8a074cceb58e059b371a1bf6",
         "ip": "156.225.1.35",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "49.0.2623.112",
         "operating_system": "Windows 7",
         "architecture": "Unknown",
@@ -3726,7 +3726,7 @@
     {
         "visitor_id": "340d2cec39c644cab4e6d0c7df3f148e",
         "ip": "156.225.1.35",
-        "browser": "G____ Chro - weirdo's browser",
+        "browser": "G***le Chrome",
         "browser_version": "49.0.2623.112",
         "operating_system": "Windows 7",
         "architecture": "Unknown",
@@ -3740,7 +3740,7 @@
     {
         "visitor_id": "b8b9310b4d8c44eeb79280620cc6b346",
         "ip": "162.216.149.133",
-        "browser": "Unknown, probably bot",
+        "browser": "Unknown (bot)",
         "browser_version": "Unknown",
         "operating_system": "Unknown",
         "architecture": "Unknown",

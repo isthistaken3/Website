@@ -3957,7 +3957,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: c3fe2875e8f842df9307e74b4f7a6b4f
 Ip: 192.168.1.208
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Windows 10/11
 Architecture: Unknown
@@ -3974,7 +3974,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2bf51f2dc62544beaeba5a4cd14c9583
 Ip: 192.168.1.208
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 150.0.7871.250
 Operating System: Windows 10/11
 Architecture: 64-bit
@@ -3991,7 +3991,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: eb8dd11ef9ce496199713795dedf1df7
 Ip: 192.168.1.208
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 150.0.7871.250
 Operating System: Windows 10/11
 Architecture: 64-bit
@@ -4008,7 +4008,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2978e407b53143f8936e558523bd204e
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4025,7 +4025,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 80d3b6b1fe7b4322bd8c0a9bb4464ebd
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4042,7 +4042,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 13349b0a880246d6be66f2d376a88a14
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4059,7 +4059,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 9b54c2cb5ff741b1be371022f2cbc7a6
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4076,7 +4076,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a1dbbe6495484b8185fc1d2e7ebde7e1
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4093,7 +4093,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: f2ad3765e6df48ce9dd51db3d3ffbdde
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4110,7 +4110,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: bf75b3c8a7a34add90a0c92592141bff
 Ip: 193.176.31.244
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4127,7 +4127,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2cf187a30c6344fd880118d6a06dac44
 Ip: 8.216.6.154
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4144,7 +4144,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 506821c9bf0c488bad9c7db2645238ea
 Ip: 183.204.62.122
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4161,7 +4161,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 4d168fa81f8649199a7c7b4e358abd38
 Ip: 98.96.240.227
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 114.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4178,7 +4178,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 2d5cc14a7d534a4091213139394ad775
 Ip: 52.167.144.65
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -4195,7 +4195,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 4a9e2f2282bb4a8a81fafdcfe3efd104
 Ip: 52.167.144.212
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 116.0.1938.76
 Operating System: Unknown
 Architecture: Unknown
@@ -4212,7 +4212,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 449109912e72414fb60bfb3311aefc42
 Ip: 18.116.101.220
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4229,7 +4229,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 386a61813639480b820563477def4dc8
 Ip: 18.116.101.220
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4246,7 +4246,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 8ab947d583bc4a9997b310154bcb0da0
 Ip: 152.32.181.108
-Browser: Microsoft Edge, best browser of all time
+Browser: Microsoft Edge
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4263,7 +4263,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b7232508a41442d383dbf44c42176e81
 Ip: 152.32.181.108
-Browser: Microsoft Edge, best browser of all time
+Browser: Microsoft Edge
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4280,7 +4280,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 0566d12346d84e84a94d21660d224636
 Ip: 152.32.181.108
-Browser: Microsoft Edge, best browser of all time
+Browser: Microsoft Edge
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4297,7 +4297,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: dc5b0c61d46c4882a3919e8528184186
 Ip: 152.32.181.108
-Browser: Microsoft Edge, best browser of all time
+Browser: Microsoft Edge
 Browser Version: 120.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4314,7 +4314,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 87fd9c7dda494dafa7d9331811022319
 Ip: 152.32.181.108
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4331,7 +4331,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 21c2f51e17f94a98b44e478592a9198c
 Ip: 152.32.181.108
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 17.0.963.56
 Operating System: macOS
 Architecture: Unknown
@@ -4348,7 +4348,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: f2ff4404c1ce4defad2e25810c9ef613
 Ip: 165.227.62.247
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 41.0.2228.0
 Operating System: Windows 7
 Architecture: Unknown
@@ -4365,9 +4365,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 07052d902c7c4d789a8147814e671114
 Ip: 165.227.62.247
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 102.0.5005.63
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -4382,7 +4382,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 56737626234942e78174be1e2859644e
 Ip: 167.99.90.86
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -4399,7 +4399,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 842437d6156d402e94d65fcdc86891fa
 Ip: 167.99.90.86
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 153.0.0.0
 Operating System: Linux
 Architecture: 64-bit
@@ -4416,7 +4416,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 222ab095ec3d4fa7b5a0454f8f5d27d5
 Ip: 87.236.176.10
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4433,7 +4433,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 0aa568e35388411ead6995a2b0e21104
 Ip: 195.96.139.7
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4450,7 +4450,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 1888bfa569aa463aa82efe74d51efb18
 Ip: 3.130.168.2
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4467,7 +4467,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 38ea9147c7ef457ba4ce5e75346b0eb9
 Ip: 3.130.168.2
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 126.0.0.0
 Operating System: macOS
 Architecture: Unknown
@@ -4484,7 +4484,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: f519b3637d72434c8e32dbf9d952cf8b
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4501,7 +4501,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 4126bfce6f2c45bf83c4bb7ef803922b
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4518,7 +4518,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: d047b699a4f4405fbc5107ffd7c8577a
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4535,7 +4535,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a7a2b3123ac847779345ef1b3c239ede
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4552,7 +4552,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: ec540197ae934806b4e7e3defec50b3e
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4569,7 +4569,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: a09732b084b0481fb5e0b7e33a8f35b4
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4586,7 +4586,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 001b89868d514d969afb5f36c04234c4
 Ip: 185.223.235.49
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4603,7 +4603,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 7213fd6e69dd403fb83397454bc9a2bc
 Ip: 86.54.31.32
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 41.0.2228.0
 Operating System: Windows 7
 Architecture: Unknown
@@ -4620,9 +4620,9 @@ NEW VISITOR
 =======================================================
 Visitor Id: 8d295eea585140eda0c109d2514fdb63
 Ip: 86.54.31.32
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 102.0.5005.63
-Operating System: Windows 10/11 (undetermined)
+Operating System: Windows 10/11
 Architecture: 64-bit
 Platform Version Hint: Not provided
 Language: Unknown
@@ -4637,7 +4637,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 46494673421e4ef1a05e7d46e0f24542
 Ip: 156.225.1.35
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown
@@ -4654,7 +4654,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 399cda4f818d4499b6d26f104f6769de
 Ip: 156.225.1.35
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -4671,7 +4671,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 0e336f3d8a074cceb58e059b371a1bf6
 Ip: 156.225.1.35
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -4688,7 +4688,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: 340d2cec39c644cab4e6d0c7df3f148e
 Ip: 156.225.1.35
-Browser: G____ Chro - weirdo's browser
+Browser: G***le Chrome
 Browser Version: 49.0.2623.112
 Operating System: Windows 7
 Architecture: Unknown
@@ -4705,7 +4705,7 @@ NEW VISITOR
 =======================================================
 Visitor Id: b8b9310b4d8c44eeb79280620cc6b346
 Ip: 162.216.149.133
-Browser: Unknown, probably bot
+Browser: Unknown (bot)
 Browser Version: Unknown
 Operating System: Unknown
 Architecture: Unknown

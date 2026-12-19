@@ -56,7 +56,7 @@ def identify_browser(ua):
         version = ua.split("Firefox/")[1].split()[0]
 
     elif "Chrome/" in ua:
-        browser = "G***le Chr**e"
+        browser = "G***le Chrome"
         version = ua.split("Chrome/")[1].split()[0]
 
     elif "Safari/" in ua:
