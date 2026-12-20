@@ -143,6 +143,69 @@ if (url.pathname === "/api/import-visitors") {
   }
 }
 
+// Add new visitor directly to D1
+if (url.pathname === "/api/add-visitor") {
+  if (request.method !== "POST") {
+    return Response.json(
+      { error: "Use POST." },
+      { status: 405 }
+    );
+  }
+
+  if (
+    request.headers.get("Authorization") !==
+    `Bearer ${env.IMPORT_TOKEN}`
+  ) {
+    return Response.json(
+      { error: "Unauthorized." },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const visitor = await request.json() as Record<string, unknown>;
+
+    const result = await env.DB.prepare(`
+      INSERT INTO visitors (
+        visitor_id, ip, browser, browser_version,
+        operating_system, architecture,
+        platform_version_hint, language,
+        referrer, page, date, location
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(
+      visitor.visitor_id ?? null,
+      visitor.ip ?? null,
+      visitor.browser ?? null,
+      visitor.browser_version ?? null,
+      visitor.operating_system ?? null,
+      visitor.architecture ?? null,
+      visitor.platform_version_hint ?? null,
+      visitor.language ?? null,
+      visitor.referer ?? visitor.referrer ?? null,
+      visitor.page ?? null,
+      visitor.date ?? null,
+      visitor.location ?? null
+    ).run();
+
+    return Response.json({
+      success: true,
+      message: "Visitor saved to D1.",
+      rows_written: result.meta.changes
+    });
+
+  } catch (error) {
+    return Response.json(
+      {
+        success: false,
+        error: error instanceof Error
+          ? error.message
+          : String(error)
+      },
+      { status: 500 }
+    );
+  }
+}
 
     if (url.pathname.startsWith("/api/")) {
       const result = await env.DB
