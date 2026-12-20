@@ -74,7 +74,7 @@ async function loadVisitorData() {
     }
 
     try {
-        status.textContent = "Loading visitor data from Cloudflare D1...";
+        status.textContent = "";
 
         // Hosted pages call the Worker directly. Local pages use server.py
         // to proxy this same endpoint, so both views read the same D1 database.
@@ -173,8 +173,6 @@ async function loadVisitorData() {
                 }
             }
         });
-
-        status.textContent = "Visitor statistics loaded from Cloudflare D1.";
 
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
