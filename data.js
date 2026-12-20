@@ -175,7 +175,7 @@ async function loadVisitorData() {
                     return match ? `${match[2]}/${match[3]}` : `Entry ${index + 1}`;
                 }),
                 datasets: [{
-                    label: "Total entries",
+                    label: "Total visitors",
                     data: visitors.map((visitor, index) => index + 1),
                     borderColor: "rgb(0, 100, 180)",
                     backgroundColor: "rgba(0, 100, 180, 0.2)",
@@ -199,7 +199,7 @@ async function loadVisitorData() {
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: "Total entries"
+                            text: "Total visitors"
                         }
                     }
                 }
