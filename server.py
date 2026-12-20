@@ -52,7 +52,8 @@ def save_to_d1(visitor):
             data=data,
             headers={
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {CLOUDFLARE_TOKEN}"
+                "Authorization": f"Bearer {CLOUDFLARE_TOKEN}",
+                "User-Agent": "MyWebsite-Visitor-Collector/1.0"
             },
             method="POST"
         )
