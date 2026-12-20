@@ -37,6 +37,13 @@ CLOUDFLARE_TOKEN = os.environ.get(
     ""
 )
 
+# Read-only statistics endpoint on the same Worker that receives visitor writes.
+# If CF_VISITOR_STATS_URL is not set, derive it from CF_VISITOR_API_URL.
+CLOUDFLARE_STATS_URL = os.environ.get("CF_VISITOR_STATS_URL", "")
+if not CLOUDFLARE_STATS_URL and CLOUDFLARE_URL:
+    parts = urlsplit(CLOUDFLARE_URL)
+    CLOUDFLARE_STATS_URL = f"{parts.scheme}://{parts.netloc}/api/visitor-stats"
+
 
 def save_to_d1(visitor):
     """Send a visitor record to Cloudflare D1 through the Worker."""
@@ -186,7 +193,68 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         return path
 
 
+    def serve_d1_visitor_stats(self):
+        """Proxy chart data from the Cloudflare Worker so local and hosted
+        data.html pages read the exact same D1 database."""
+        if not CLOUDFLARE_STATS_URL:
+            payload = json.dumps({
+                "error": "CF_VISITOR_STATS_URL or CF_VISITOR_API_URL is not configured."
+            }).encode("utf-8")
+            self.send_response(503)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        try:
+            request = urllib.request.Request(
+                CLOUDFLARE_STATS_URL,
+                headers={"Accept": "application/json"},
+                method="GET"
+            )
+            with urllib.request.urlopen(request, timeout=15) as response:
+                payload = response.read()
+
+            # Validate that the Worker returned JSON before forwarding it.
+            json.loads(payload.decode("utf-8"))
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        except urllib.error.HTTPError as error:
+            payload = json.dumps({
+                "error": f"Cloudflare statistics endpoint returned HTTP {error.code}."
+            }).encode("utf-8")
+            self.send_response(502)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        except Exception as error:
+            payload = json.dumps({
+                "error": f"Could not retrieve D1 statistics: {error}"
+            }).encode("utf-8")
+            self.send_response(502)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
     def do_GET(self):
+        # This API request must not itself be counted as a website visit.
+        if urlsplit(self.path).path == "/api/visitor-stats":
+            self.serve_d1_visitor_stats()
+            return
+
         self.visitor_id, self.new_visitor = self.get_visitor_id()
 
         if self.new_visitor:
@@ -265,6 +333,7 @@ server = http.server.ThreadingHTTPServer(
 print("Website running at http://192.168.1.208:55555")
 print("Visitor data saved to:", DATA_FILE)
 print("JSON data saved to:", JSON_FILE)
-print("Cloudflare D1:", "Connected" if CLOUDFLARE_URL and CLOUDFLARE_TOKEN else "Not configured")
+print("Cloudflare D1 writes:", "Configured" if CLOUDFLARE_URL and CLOUDFLARE_TOKEN else "Not configured")
+print("Cloudflare D1 statistics:", CLOUDFLARE_STATS_URL or "Not configured")
 
 server.serve_forever()

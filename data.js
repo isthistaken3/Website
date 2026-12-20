@@ -1,182 +1,139 @@
-
 async function loadVisitorData() {
     const status = document.getElementById("visitorDataStatus");
+    const countElement = document.getElementById("visitorCount");
 
     const categoryLabel = value =>
         !value || value === "Unknown" ? "Unknown (bot)" : value;
 
+    const colors = [
+        "rgba(54, 162, 235, 0.85)",
+        "rgba(255, 159, 64, 0.85)",
+        "rgba(75, 192, 192, 0.85)",
+        "rgba(153, 102, 255, 0.85)",
+        "rgba(255, 99, 132, 0.85)",
+        "rgba(201, 203, 207, 0.85)",
+        "rgba(255, 205, 86, 0.85)",
+        "rgba(100, 181, 100, 0.85)"
+    ];
+
+    function countBy(visitors, field) {
+        return visitors.reduce((counts, visitor) => {
+            const category = categoryLabel(visitor[field]);
+            counts[category] = (counts[category] || 0) + 1;
+            return counts;
+        }, {});
+    }
+
+    function makePieChart(canvasId, counts) {
+        const labels = Object.keys(counts);
+
+        return new Chart(document.getElementById(canvasId), {
+            type: "pie",
+            data: {
+                labels,
+                datasets: [{
+                    data: labels.map(label => counts[label]),
+                    backgroundColor: labels.map((_, index) => colors[index % colors.length]),
+                    borderColor: "rgba(255, 255, 255, 0.9)",
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: 10 },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 12,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            font: {
+                                size: 13,
+                                family: "MySegoe"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label(context) {
+                                const total = context.dataset.data.reduce(
+                                    (sum, value) => sum + value, 0
+                                );
+                                const percentage = total
+                                    ? (context.raw / total * 100).toFixed(1)
+                                    : "0.0";
+                                return `${context.label}: ${context.raw} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     try {
-        const response = await fetch("visitors.json");
+        status.textContent = "Loading visitor data from Cloudflare D1...";
+
+        // Hosted pages call the Worker directly. Local pages use server.py
+        // to proxy this same endpoint, so both views read the same D1 database.
+        const response = await fetch("/api/visitor-stats", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+
         if (!response.ok) {
-            throw new Error(`Request failed with status ${response.status}`);
+            let detail = "";
+            try {
+                const body = await response.json();
+                detail = body.error ? `: ${body.error}` : "";
+            } catch {
+                // Keep the HTTP status as the useful error if response isn't JSON.
+            }
+            throw new Error(`Request failed with status ${response.status}${detail}`);
         }
 
         const visitors = await response.json();
+
         if (!Array.isArray(visitors)) {
-            throw new Error("Visitor data has an unexpected format");
+            throw new Error("D1 returned data in an unexpected format.");
         }
 
-        document.getElementById("visitorCount").textContent = visitors.length;
+        countElement.textContent = visitors.length.toLocaleString();
 
-        const browserCounts = visitors.reduce((counts, visitor) => {
-            const browser = categoryLabel(visitor.browser);
-            counts[browser] = (counts[browser] || 0) + 1;
-            return counts;
-        }, {});
+        makePieChart(
+            "visitorChart",
+            countBy(visitors, "browser")
+        );
 
-        new Chart(document.getElementById("visitorChart"), {
-            type: "pie",
-            data: {
-                labels: Object.keys(browserCounts),
-                datasets: [{
-                    data: Object.values(browserCounts)
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                layout: {
-                    padding: 10
-                },
-                plugins: {
-                    legend: {
-                        position: "bottom",
-                        labels: {
-                            padding: 12,
-                            boxWidth: 12,
-                            boxHeight: 12,
-                            font: {
-                                size: 13,
-                                family: "MySegoe"
-                            }
-                        }
-                    }
-                }
-            }
-        });
+        makePieChart(
+            "operatingSystemChart",
+            countBy(visitors, "operating_system")
+        );
 
-        const operatingSystemCounts = visitors.reduce((counts, visitor) => {
-            const operatingSystem = categoryLabel(visitor.operating_system);
-            counts[operatingSystem] = (counts[operatingSystem] || 0) + 1;
-            return counts;
-        }, {});
+        makePieChart(
+            "architectureChart",
+            countBy(visitors, "architecture")
+        );
 
-        new Chart(document.getElementById("operatingSystemChart"), {
-            type: "pie",
-            data: {
-                labels: Object.keys(operatingSystemCounts),
-                datasets: [{
-                    data: Object.values(operatingSystemCounts),
-                    backgroundColor: [
-                        "rgba(54, 162, 235, 0.85)",
-                        "rgba(255, 159, 64, 0.85)",
-                        "rgba(75, 192, 192, 0.85)",
-                        "rgba(153, 102, 255, 0.85)",
-                        "rgba(255, 99, 132, 0.85)",
-                        "rgba(201, 203, 207, 0.85)"
-                    ],
-                    borderColor: "rgba(255, 255, 255, 0.9)",
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                layout: {
-                    padding: 10
-                },
-                plugins: {
-                    legend: {
-                        position: "bottom",
-                        labels: {
-                            padding: 12,
-                            boxWidth: 12,
-                            boxHeight: 12,
-                            font: {
-                                size: 13,
-                                family: "MySegoe"
-                            }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label(context) {
-                                const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
-                                const percentage = total ? (context.raw / total * 100).toFixed(1) : "0.0";
-                                return `${context.label}: ${context.raw} (${percentage}%)`;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-
-        const architectureCounts = visitors.reduce((counts, visitor) => {
-            const architecture = categoryLabel(visitor.architecture);
-            counts[architecture] = (counts[architecture] || 0) + 1;
-            return counts;
-        }, {});
-
-        new Chart(document.getElementById("architectureChart"), {
-            type: "pie",
-            data: {
-                labels: Object.keys(architectureCounts),
-                datasets: [{
-                    data: Object.values(architectureCounts),
-                    backgroundColor: [
-                        "rgba(54, 162, 235, 0.85)",
-                        "rgba(255, 159, 64, 0.85)",
-                        "rgba(75, 192, 192, 0.85)",
-                        "rgba(153, 102, 255, 0.85)",
-                        "rgba(255, 99, 132, 0.85)",
-                        "rgba(201, 203, 207, 0.85)"
-                    ],
-                    borderColor: "rgba(255, 255, 255, 0.9)",
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                layout: {
-                    padding: 10
-                },
-                plugins: {
-                    legend: {
-                        position: "bottom",
-                        labels: {
-                            padding: 12,
-                            boxWidth: 12,
-                            boxHeight: 12,
-                            font: {
-                                size: 13,
-                                family: "MySegoe"
-                            }
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label(context) {
-                                const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
-                                const percentage = total ? (context.raw / total * 100).toFixed(1) : "0.0";
-                                return `${context.label}: ${context.raw} (${percentage}%)`;
-                            }
-                        }
-                    }
-                }
-            }
+        // Records are returned in D1 insertion order. Keep the existing
+        // date-only x-axis labels so the chart does not become overcrowded.
+        const dateLabels = visitors.map((visitor, index) => {
+            const match = visitor.date?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            return match
+                ? `${match[2]}/${match[3]}`
+                : `Entry ${index + 1}`;
         });
 
         new Chart(document.getElementById("visitorCountChart"), {
             type: "line",
             data: {
-                labels: visitors.map((visitor, index) => {
-                    const match = visitor.date?.match(/^(\d{4})-(\d{2})-(\d{2})/);
-                    return match ? `${match[2]}/${match[3]}` : `Entry ${index + 1}`;
-                }),
+                labels: dateLabels,
                 datasets: [{
                     label: "Total visitors",
-                    data: visitors.map((visitor, index) => index + 1),
+                    data: visitors.map((_, index) => index + 1),
                     borderColor: "rgb(0, 100, 180)",
                     backgroundColor: "rgba(0, 100, 180, 0.2)",
                     fill: true,
@@ -200,15 +157,29 @@ async function loadVisitorData() {
                         title: {
                             display: true,
                             text: "Total visitors"
+                        },
+                        ticks: { precision: 0 }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title(items) {
+                                const index = items[0]?.dataIndex ?? 0;
+                                return visitors[index]?.date || dateLabels[index];
+                            }
                         }
                     }
                 }
             }
         });
+
+        status.textContent = "Visitor statistics loaded from Cloudflare D1.";
+
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        status.textContent = `Unable to load visitor data: ${message}`;
-        console.error("Unable to load visitor data", error);
+        status.textContent = `Unable to load visitor data from D1: ${message}`;
+        console.error("Unable to load visitor data from D1", error);
     }
 }
 

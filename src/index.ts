@@ -154,6 +154,44 @@ export default {
     const url = new URL(request.url);
 
     // ------------------------------------
+    // PUBLIC, PRIVACY-SAFE VISITOR STATISTICS
+    // ------------------------------------
+    // Return only fields required by data.js. Never expose IP addresses,
+    // visitor IDs, referrers, or language headers through this endpoint.
+    if (url.pathname === "/api/visitor-stats") {
+      if (request.method !== "GET") {
+        return Response.json(
+          { error: "Use GET." },
+          { status: 405, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+
+      try {
+        const result = await env.DB.prepare(`
+          SELECT browser, operating_system, architecture, date
+          FROM visitors
+          ORDER BY rowid ASC
+        `).all();
+
+        return Response.json(result.results ?? [], {
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        });
+      } catch (error) {
+        console.error("Unable to read visitor statistics from D1:", error);
+        return Response.json(
+          {
+            error: "Unable to read visitor statistics.",
+            details: error instanceof Error ? error.message : String(error)
+          },
+          { status: 500, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+    }
+
+    // ------------------------------------
     // IMPORT EXISTING VISITORS FROM GITHUB
     // ------------------------------------
 
