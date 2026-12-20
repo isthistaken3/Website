@@ -6,7 +6,7 @@ import uuid
 import threading
 import urllib.request
 import urllib.error
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 from http.server import SimpleHTTPRequestHandler
@@ -23,6 +23,7 @@ os.makedirs(DATA_FOLDER, exist_ok=True)
 
 # Prevent simultaneous local file writes from interfering
 data_lock = threading.Lock()
+EST = timezone(timedelta(hours=-5), "EST")
 
 
 # Cloudflare D1 connection
@@ -79,7 +80,7 @@ def save_to_d1(visitor):
 
 
 def current_time():
-    return datetime.now().astimezone().strftime(
+    return datetime.now(timezone.utc).astimezone(EST).strftime(
         "%Y-%m-%d %H:%M:%S %Z"
     )
 

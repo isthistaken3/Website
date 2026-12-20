@@ -72,6 +72,28 @@ function identifyBrowser(ua: string) {
   return { browser, version, os, architecture };
 }
 
+function formatEstDate(date: Date): string {
+  const estOffsetMs = 5 * 60 * 60 * 1000;
+  return new Date(date.getTime() - estOffsetMs)
+    .toISOString()
+    .replace("T", " ")
+    .replace(/\.\d{3}Z$/, " EST");
+}
+
+function convertUtcDateToEst(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+
+  const isUtcSuffix = value.endsWith(" UTC");
+  const isIsoUtc = /^\d{4}-\d{2}-\d{2}T.*Z$/.test(value);
+  if (!isUtcSuffix && !isIsoUtc) return value;
+
+  const utcDate = isUtcSuffix
+    ? value.replace(" ", "T").replace(/ UTC$/, "Z")
+    : value;
+  const date = new Date(utcDate);
+  return Number.isNaN(date.getTime()) ? value : formatEstDate(date);
+}
+
 // Insert one visitor into D1
 async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
   const result = await env.DB.prepare(`
@@ -101,7 +123,7 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     visitor.language ?? null,
     visitor.referer ?? visitor.referrer ?? null,
     visitor.page ?? null,
-    visitor.date ?? null,
+    convertUtcDateToEst(visitor.date ?? null),
     visitor.location ?? null
   ).run();
 
@@ -214,7 +236,7 @@ export default {
                 ? null
                 : String(visitor.referer ?? visitor.referrer),
               visitor.page == null ? null : String(visitor.page),
-              visitor.date == null ? null : String(visitor.date),
+              visitor.date == null ? null : String(convertUtcDateToEst(visitor.date)),
               visitor.location == null ? null : String(visitor.location)
             )
           );
@@ -324,9 +346,7 @@ export default {
           referer:
             request.headers.get("Referer") || "Direct",
           page: url.pathname,
-          date: new Date().toISOString()
-            .replace("T", " ")
-            .replace(/\.\d{3}Z$/, " UTC"),
+          date: formatEstDate(new Date()),
           location: null
         };
 
