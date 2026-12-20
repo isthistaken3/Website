@@ -65,9 +65,16 @@ def save_to_d1(visitor):
             else:
                 print("Cloudflare D1 rejected visitor:", result)
 
+    except urllib.error.HTTPError as error:
+        print("[D1 HTTP ERROR]", error.code)
+        print("Response headers:", dict(error.headers))
+        print("Response body:", error.read().decode("utf-8", errors="replace"))
+
+    except urllib.error.URLError as error:
+        print("[D1 CONNECTION ERROR]", error.reason)
+
     except Exception as error:
-        # A Cloudflare failure must not stop local data collection
-        print("WARNING: Could not save visitor to D1:", error)
+        print("[D1 OTHER ERROR]", repr(error))
 
 
 def current_time():
