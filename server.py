@@ -4,12 +4,14 @@ import json
 import os
 import uuid
 import threading
+import urllib.request
+import urllib.error
 from datetime import datetime
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
 from http.server import SimpleHTTPRequestHandler
 
-    
+
 # Folders
 WEB_ROOT = r"C:\MyWebsite"
 DATA_FOLDER = r"C:\MyWebsite"
@@ -19,13 +21,60 @@ JSON_FILE = os.path.join(DATA_FOLDER, "visitors.json")
 
 os.makedirs(DATA_FOLDER, exist_ok=True)
 
-# Prevent simultaneous writes from interfering with each other
+# Prevent simultaneous local file writes from interfering
 data_lock = threading.Lock()
+
+
+# Cloudflare D1 connection
+CLOUDFLARE_URL = os.environ.get(
+    "CF_VISITOR_API_URL",
+    ""
+)
+
+CLOUDFLARE_TOKEN = os.environ.get(
+    "CF_VISITOR_API_TOKEN",
+    ""
+)
+
+
+def save_to_d1(visitor):
+    """Send a visitor record to Cloudflare D1 through the Worker."""
+
+    if not CLOUDFLARE_URL or not CLOUDFLARE_TOKEN:
+        print("WARNING: Cloudflare D1 credentials are not configured.")
+        return
+
+    try:
+        data = json.dumps(visitor).encode("utf-8")
+
+        request = urllib.request.Request(
+            CLOUDFLARE_URL,
+            data=data,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {CLOUDFLARE_TOKEN}"
+            },
+            method="POST"
+        )
+
+        with urllib.request.urlopen(request, timeout=10) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+            if result.get("success"):
+                print("Visitor saved to Cloudflare D1.")
+            else:
+                print("Cloudflare D1 rejected visitor:", result)
+
+    except Exception as error:
+        # A Cloudflare failure must not stop local data collection
+        print("WARNING: Could not save visitor to D1:", error)
+
 
 def current_time():
     return datetime.now().astimezone().strftime(
         "%Y-%m-%d %H:%M:%S %Z"
     )
+
 
 def load_visitors():
     if not os.path.exists(JSON_FILE):
@@ -34,12 +83,15 @@ def load_visitors():
     with open(JSON_FILE, "r", encoding="utf-8") as file:
         return json.load(file)
 
+
 def save_visitors(visitors):
     with open(JSON_FILE, "w", encoding="utf-8") as file:
         json.dump(visitors, file, indent=4, ensure_ascii=False)
 
+
 def visitor_category(value):
     return "Unknown (bot)" if value == "Unknown" else value
+
 
 def identify_browser(ua):
 
@@ -61,7 +113,10 @@ def identify_browser(ua):
 
     elif "Safari/" in ua:
         browser = "Safari"
-        version = ua.split("Version/")[1].split()[0] if "Version/" in ua else "Unknown"
+        version = (
+            ua.split("Version/")[1].split()[0]
+            if "Version/" in ua else "Unknown"
+        )
 
     else:
         browser = "Unknown"
@@ -95,13 +150,13 @@ def identify_browser(ua):
 
     return browser, version, os_name, architecture
 
+
 class MyHandler(http.server.SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=WEB_ROOT, **kwargs)
 
     def get_visitor_id(self):
-
         cookies = SimpleCookie()
         cookies.load(self.headers.get("Cookie", ""))
 
@@ -110,8 +165,8 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
 
         return uuid.uuid4().hex, True
 
-    
-# Clean URLs: automatically append .html
+
+    # Clean URLs: automatically append .html
     def translate_path(self, path):
         path = super().translate_path(path)
 
@@ -121,9 +176,8 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
 
         return path
 
-    
-    def do_GET(self):
 
+    def do_GET(self):
         self.visitor_id, self.new_visitor = self.get_visitor_id()
 
         if self.new_visitor:
@@ -155,24 +209,28 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                 visitors.append(visitor)
                 save_visitors(visitors)
 
-            # Save to human-readable text
-            with open(DATA_FILE, "a", encoding="utf-8") as file:
+                # Save to human-readable text
+                with open(DATA_FILE, "a", encoding="utf-8") as file:
 
-                file.write("\n")
-                file.write("=" * 55 + "\n")
-                file.write("NEW VISITOR\n")
-                file.write("=" * 55 + "\n")
+                    file.write("\n")
+                    file.write("=" * 55 + "\n")
+                    file.write("NEW VISITOR\n")
+                    file.write("=" * 55 + "\n")
 
-                for key, value in visitor.items():
-                    file.write(
-                        f"{key.replace('_', ' ').title()}: {value}\n"
-                    )
+                    for key, value in visitor.items():
+                        file.write(
+                            f"{key.replace('_', ' ').title()}: {value}\n"
+                        )
 
-                file.write("=" * 55 + "\n")
+                    file.write("=" * 55 + "\n")
+
+            # Save to Cloudflare D1
+            save_to_d1(visitor)
 
             print("New visitor:", browser, "-", self.client_address[0])
 
         super().do_GET()
+
 
     def end_headers(self):
 
@@ -190,6 +248,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
 
         super().end_headers()
 
+
 server = http.server.ThreadingHTTPServer(
     ("192.168.1.208", 55555), MyHandler
 )
@@ -197,5 +256,6 @@ server = http.server.ThreadingHTTPServer(
 print("Website running at http://192.168.1.208:55555")
 print("Visitor data saved to:", DATA_FILE)
 print("JSON data saved to:", JSON_FILE)
+print("Cloudflare D1:", "Connected" if CLOUDFLARE_URL and CLOUDFLARE_TOKEN else "Not configured")
 
 server.serve_forever()
