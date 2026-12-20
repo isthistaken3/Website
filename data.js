@@ -1,5 +1,6 @@
 async function loadVisitorData() {
     const status = document.getElementById("visitorDataStatus");
+    const languageStatus = document.getElementById("languageDataStatus");
     const countElement = document.getElementById("visitorCount");
 
     const categoryLabel = value =>
@@ -75,6 +76,7 @@ async function loadVisitorData() {
 
     try {
         status.textContent = "";
+        languageStatus.textContent = "";
 
         // Hosted pages call the Worker directly. Local pages use server.py
         // to proxy this same endpoint, so both views read the same D1 database.
@@ -173,6 +175,49 @@ async function loadVisitorData() {
                 }
             }
         });
+
+        try {
+            const response = await fetch("/api/language-stats", {
+                method: "GET",
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                let detail = "";
+                try {
+                    const body = await response.json();
+                    detail = body.error ? `: ${body.error}` : "";
+                } catch {
+                    // Keep the HTTP status as the useful error if response isn't JSON.
+                }
+                throw new Error(`Request failed with status ${response.status}${detail}`);
+            }
+
+            const languageStats = await response.json();
+
+            if (!Array.isArray(languageStats)) {
+                throw new Error("D1 returned language data in an unexpected format.");
+            }
+
+            const languageCounts = {};
+            for (const item of languageStats) {
+                if (
+                    typeof item.language !== "string" ||
+                    typeof item.total !== "number"
+                ) {
+                    throw new Error("D1 returned language data in an unexpected format.");
+                }
+                languageCounts[item.language] = item.total;
+            }
+
+            makePieChart("languageChart", languageCounts);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            languageStatus.textContent =
+                `Unable to load language data from D1: ${message}`;
+            console.error("Unable to load language data from D1", error);
+        }
 
     } catch (error) {
         const message = error instanceof Error ? error.message : String(error);

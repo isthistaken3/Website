@@ -147,6 +147,12 @@ change to dark orange after hovering.*/
     height: 380px;
 }
 
+.language-chart {
+    position: relative;
+    width: 100%;
+    height: 380px;
+}
+
 .box:hover {
     background-color: deepskyblue;
     transform: scale(1.02);

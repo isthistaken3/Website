@@ -109,9 +109,10 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
       referrer,
       page,
       date,
-      location
+      location,
+      platform
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
     visitor.visitor_id ?? null,
     visitor.ip ?? null,
@@ -124,7 +125,8 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     visitor.referer ?? visitor.referrer ?? null,
     visitor.page ?? null,
     convertUtcDateToEst(visitor.date ?? null),
-    visitor.location ?? null
+    visitor.location ?? null,
+    visitor.platform ?? null
   ).run();
 
   return result.meta.changes;
@@ -184,6 +186,56 @@ export default {
         return Response.json(
           {
             error: "Unable to read visitor statistics.",
+            details: error instanceof Error ? error.message : String(error)
+          },
+          { status: 500, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+    }
+
+    // Return only aggregate preferred-language counts, not raw visitor headers.
+    if (url.pathname === "/api/language-stats") {
+      if (request.method !== "GET") {
+        return Response.json(
+          { error: "Use GET." },
+          { status: 405, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+
+      try {
+        const result = await env.DB.prepare(`
+          SELECT preferred_language AS language, COUNT(*) AS total
+          FROM (
+            SELECT CASE
+              WHEN language IS NULL
+                OR TRIM(language) = ''
+                OR LOWER(TRIM(language)) = 'unknown'
+              THEN 'Unknown'
+              ELSE COALESCE(
+                NULLIF(
+                  TRIM(SUBSTR(language, 1, INSTR(language || ',', ',') - 1)),
+                  ''
+                ),
+                'Unknown'
+              )
+            END AS preferred_language
+            FROM visitors
+          )
+          GROUP BY preferred_language
+          ORDER BY total DESC
+        `).all();
+
+        return Response.json(result.results ?? [], {
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        });
+      } catch (error) {
+        console.error("Unable to read language statistics from D1:", error);
+        return Response.json(
+          {
+            error: "Unable to read language statistics.",
             details: error instanceof Error ? error.message : String(error)
           },
           { status: 500, headers: { "Cache-Control": "no-store" } }
@@ -313,8 +365,11 @@ export default {
         return Response.json({ error: "Unauthorized." }, { status: 401 });
       }
 
-      try {
+      try {        
         const visitor = await request.json() as Record<string, unknown>;
+
+        // This request comes from the local Python server.
+        visitor.platform = "local";
 
         const changes = await saveVisitor(env, visitor);
 
@@ -385,7 +440,8 @@ export default {
             request.headers.get("Referer") || "Direct",
           page: url.pathname,
           date: formatEstDate(new Date()),
-          location: null
+          location: null,
+          platform: "Cloudflare"
         };
 
         try {

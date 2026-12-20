@@ -6,13 +6,17 @@ import uuid
 import threading
 import urllib.request
 import urllib.error
+import traceback
+
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
-from http.server import SimpleHTTPRequestHandler
 
 
-# Folders
+# ============================================================
+# FOLDERS
+# ============================================================
+
 WEB_ROOT = r"C:\MyWebsite"
 DATA_FOLDER = r"C:\MyWebsite"
 
@@ -21,12 +25,16 @@ JSON_FILE = os.path.join(DATA_FOLDER, "visitors.json")
 
 os.makedirs(DATA_FOLDER, exist_ok=True)
 
-# Prevent simultaneous local file writes from interfering
+# Prevent simultaneous local file writes from interfering.
 data_lock = threading.Lock()
+
 EST = timezone(timedelta(hours=-5), "EST")
 
 
-# Cloudflare D1 connection
+# ============================================================
+# CLOUDFLARE D1 CONNECTION
+# ============================================================
+
 CLOUDFLARE_URL = os.environ.get(
     "CF_VISITOR_API_URL",
     ""
@@ -37,8 +45,13 @@ CLOUDFLARE_TOKEN = os.environ.get(
     ""
 )
 
-# Read-only statistics endpoint used by the local data page.
-CLOUDFLARE_STATS_URL = "https://get.windows11now.workers.dev/api/visitor-stats"
+# Read-only statistics endpoint.
+CLOUDFLARE_STATS_URL = (
+    "https://get.windows11now.workers.dev/api/visitor-stats"
+)
+CLOUDFLARE_LANGUAGE_STATS_URL = (
+    "https://get.windows11now.workers.dev/api/language-stats"
+)
 
 
 def save_to_d1(visitor):
@@ -73,7 +86,9 @@ def save_to_d1(visitor):
     except urllib.error.HTTPError as error:
         print("[D1 HTTP ERROR]", error.code)
         print("Response headers:", dict(error.headers))
-        print("Response body:", error.read().decode("utf-8", errors="replace"))
+        print("Response body:", error.read().decode(
+            "utf-8", errors="replace"
+        ))
 
     except urllib.error.URLError as error:
         print("[D1 CONNECTION ERROR]", error.reason)
@@ -81,6 +96,10 @@ def save_to_d1(visitor):
     except Exception as error:
         print("[D1 OTHER ERROR]", repr(error))
 
+
+# ============================================================
+# TIME AND VISITOR DATA
+# ============================================================
 
 def current_time():
     return datetime.now(timezone.utc).astimezone(EST).strftime(
@@ -104,6 +123,10 @@ def save_visitors(visitors):
 def visitor_category(value):
     return "Unknown (bot)" if value == "Unknown" else value
 
+
+# ============================================================
+# BROWSER AND OPERATING SYSTEM IDENTIFICATION
+# ============================================================
 
 def identify_browser(ua):
 
@@ -163,10 +186,24 @@ def identify_browser(ua):
     return browser, version, os_name, architecture
 
 
+# ============================================================
+# HTTP REQUEST HANDLER
+# ============================================================
+
 class MyHandler(http.server.SimpleHTTPRequestHandler):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=WEB_ROOT, **kwargs)
+
+    # Print every incoming request and its response status.
+    def log_message(self, format, *args):
+        print(
+            "[HTTP]",
+            self.address_string(),
+            "-",
+            format % args,
+            flush=True
+        )
 
     def get_visitor_id(self):
         cookies = SimpleCookie()
@@ -177,8 +214,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
 
         return uuid.uuid4().hex, True
 
-
-    # Clean URLs: automatically append .html
+    # Clean URLs: automatically append .html.
     def translate_path(self, path):
         path = super().translate_path(path)
 
@@ -189,58 +225,114 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         return path
 
     def serve_d1_visitor_stats(self):
-        return serve_d1_visitor_stats(self)
+        return serve_d1_stats(self, CLOUDFLARE_STATS_URL)
+
+    def serve_d1_language_stats(self):
+        return serve_d1_stats(self, CLOUDFLARE_LANGUAGE_STATS_URL)
+
+    # --------------------------------------------------------
+    # GET REQUESTS
+    # --------------------------------------------------------
 
     def do_GET(self):
-        if urlsplit(self.path).path == "/api/visitor-stats":
+
+        print(
+            "[REQUEST RECEIVED]",
+            self.client_address[0],
+            self.path,
+            flush=True
+        )
+
+        # Handle statistics requests separately.
+        # These requests must not count as website visits.
+        stats_path = urlsplit(self.path).path
+        if stats_path == "/api/visitor-stats":
             self.serve_d1_visitor_stats()
             return
+        if stats_path == "/api/language-stats":
+            self.serve_d1_language_stats()
+            return
 
-        self.visitor_id, self.new_visitor = self.get_visitor_id()
+        # Visitor tracking must never prevent HTML pages
+        # from being served if something goes wrong.
+        try:
+            self.visitor_id, self.new_visitor = self.get_visitor_id()
 
-        if self.new_visitor:
-            ua = self.headers.get("User-Agent", "Unknown")
-            browser, version, os_name, architecture = identify_browser(ua)
+            if self.new_visitor:
 
-            visitor = {
-                "visitor_id": self.visitor_id,
-                "ip": self.client_address[0],
-                "browser": visitor_category(browser),
-                "browser_version": version,
-                "operating_system": visitor_category(os_name),
-                "architecture": visitor_category(architecture),
-                "platform_version_hint": self.headers.get(
-                    "Sec-CH-UA-Platform-Version", "Not provided"
-                ),
-                "language": self.headers.get("Accept-Language", "Unknown"),
-                "referer": self.headers.get("Referer", "Direct"),
-                "page": urlsplit(self.path).path,
-                "date": current_time(),
-                "location": None
-            }
+                ua = self.headers.get("User-Agent", "Unknown")
 
-            with data_lock:
-                visitors = load_visitors()
-                visitors.append(visitor)
-                save_visitors(visitors)
+                browser, version, os_name, architecture = (
+                    identify_browser(ua)
+                )
 
-                with open(DATA_FILE, "a", encoding="utf-8") as file:
-                    file.write("\n")
-                    file.write("=" * 55 + "\n")
-                    file.write("NEW VISITOR\n")
-                    file.write("=" * 55 + "\n")
-                    for key, value in visitor.items():
-                        file.write(
-                            f"{key.replace('_', ' ').title()}: {value}\n"
-                        )
-                    file.write("=" * 55 + "\n")
+                visitor = {
+                    "visitor_id": self.visitor_id,
+                    "ip": self.client_address[0],
+                    "browser": visitor_category(browser),
+                    "browser_version": version,
+                    "operating_system": visitor_category(os_name),
+                    "architecture": visitor_category(architecture),
+                    "platform_version_hint": self.headers.get(
+                        "Sec-CH-UA-Platform-Version", "Not provided"
+                    ),
+                    "language": self.headers.get(
+                        "Accept-Language", "Unknown"
+                    ),
+                    "referer": self.headers.get("Referer", "Direct"),
+                    "page": urlsplit(self.path).path,
+                    "date": current_time(),
+                    "location": None,
+                    "platform": "local"
+                }
 
-            save_to_d1(visitor)
-            print("New visitor:", browser, "-", self.client_address[0])
+                # Save locally.
+                with data_lock:
 
+                    visitors = load_visitors()
+                    visitors.append(visitor)
+                    save_visitors(visitors)
+
+                    # Human-readable visitor log.
+                    with open(DATA_FILE, "a", encoding="utf-8") as file:
+
+                        file.write("\n")
+                        file.write("=" * 55 + "\n")
+                        file.write("NEW VISITOR\n")
+                        file.write("=" * 55 + "\n")
+
+                        for key, value in visitor.items():
+                            file.write(
+                                f"{key.replace('_', ' ').title()}: "
+                                f"{value}\n"
+                            )
+
+                        file.write("=" * 55 + "\n")
+
+                # Save to Cloudflare D1.
+                save_to_d1(visitor)
+
+                print(
+                    "New visitor:",
+                    browser,
+                    "-",
+                    self.client_address[0],
+                    flush=True
+                )
+
+        except Exception as error:
+            print("\n[VISITOR TRACKING ERROR]", repr(error))
+            traceback.print_exc()
+
+        # Always attempt to serve the requested page.
         super().do_GET()
 
+    # --------------------------------------------------------
+    # RESPONSE HEADERS
+    # --------------------------------------------------------
+
     def end_headers(self):
+
         self.send_header(
             "Accept-CH",
             "Sec-CH-UA-Platform-Version, Sec-CH-UA-Arch, Sec-CH-UA-Bitness"
@@ -256,23 +348,29 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-def serve_d1_visitor_stats(self):
-    """Retrieve shared visitor statistics from Cloudflare D1."""
+# ============================================================
+# CLOUDFLARE D1 STATISTICS PROXY
+# ============================================================
 
-    if not CLOUDFLARE_STATS_URL:
+def serve_d1_stats(self, stats_url):
+    """Proxy a statistics endpoint backed by Cloudflare D1."""
+
+    if not stats_url:
+
         payload = json.dumps({
             "error": "Cloudflare statistics URL is not configured."
         }).encode("utf-8")
 
         self.send_response(503)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
         return
 
     try:
         request = urllib.request.Request(
-            CLOUDFLARE_STATS_URL,
+            stats_url,
             headers={
                 "Accept": "application/json",
                 "User-Agent": "MyWebsite-Visitor-Collector/1.0"
@@ -283,24 +381,28 @@ def serve_d1_visitor_stats(self):
         with urllib.request.urlopen(request, timeout=20) as response:
             payload = response.read()
 
-        # Verify JSON before forwarding it
+        # Verify JSON before forwarding it.
         json.loads(payload.decode("utf-8"))
 
         self.send_response(200)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header(
+            "Content-Type",
+            "application/json; charset=utf-8"
+        )
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
 
     except urllib.error.HTTPError as error:
+
         body = error.read().decode("utf-8", errors="replace")
 
         print("\n[CLOUDFLARE STATS ERROR]")
         print("HTTP status:", error.code)
         print("Response headers:", dict(error.headers))
         print("Response body:", body)
-        print("Requested URL:", CLOUDFLARE_STATS_URL)
+        print("Requested URL:", stats_url)
 
         payload = json.dumps({
             "error": f"Cloudflare returned HTTP {error.code}.",
@@ -310,11 +412,14 @@ def serve_d1_visitor_stats(self):
         self.send_response(502)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
 
     except Exception as error:
+
         print("[STATS CONNECTION ERROR]", repr(error))
+        traceback.print_exc()
 
         payload = json.dumps({
             "error": str(error)
@@ -323,153 +428,55 @@ def serve_d1_visitor_stats(self):
         self.send_response(502)
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
 
-        """Proxy chart data from the Cloudflare Worker so local and hosted
-        data.html pages read the exact same D1 database."""
-        if not CLOUDFLARE_STATS_URL:
-            payload = json.dumps({
-                "error": "CF_VISITOR_STATS_URL or CF_VISITOR_API_URL is not configured."
-            }).encode("utf-8")
-            self.send_response(503)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-            return
 
-        try:
-            request = urllib.request.Request(
-                CLOUDFLARE_STATS_URL,
-                headers={"Accept": "application/json"},
-                method="GET"
-            )
-            with urllib.request.urlopen(request, timeout=15) as response:
-                payload = response.read()
+# ============================================================
+# START SERVER
+# ============================================================
 
-            # Validate that the Worker returned JSON before forwarding it.
-            json.loads(payload.decode("utf-8"))
+# 0.0.0.0 means listen on ALL network interfaces.
+# This includes localhost and your LAN connection.
 
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
+HOST = "0.0.0.0"
+PORT = 55555
 
-        except urllib.error.HTTPError as error:
-            payload = json.dumps({
-                "error": f"Cloudflare statistics endpoint returned HTTP {error.code}."
-            }).encode("utf-8")
-            self.send_response(502)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-
-        except Exception as error:
-            payload = json.dumps({
-                "error": f"Could not retrieve D1 statistics: {error}"
-            }).encode("utf-8")
-            self.send_response(502)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(payload)))
-            self.end_headers()
-            self.wfile.write(payload)
-
-    def do_GET(self):
-                # Handle D1 statistics API requests
-        if urlsplit(self.path).path == "/api/visitor-stats":
-            self.serve_d1_visitor_stats()
-            return
-        # This API request must not itself be counted as a website visit.
-        if urlsplit(self.path).path == "/api/visitor-stats":
-            self.serve_d1_visitor_stats()
-            return
-
-        self.visitor_id, self.new_visitor = self.get_visitor_id()
-
-        if self.new_visitor:
-
-            ua = self.headers.get("User-Agent", "Unknown")
-
-            browser, version, os_name, architecture = identify_browser(ua)
-
-            visitor = {
-                "visitor_id": self.visitor_id,
-                "ip": self.client_address[0],
-                "browser": visitor_category(browser),
-                "browser_version": version,
-                "operating_system": visitor_category(os_name),
-                "architecture": visitor_category(architecture),
-                "platform_version_hint": self.headers.get(
-                    "Sec-CH-UA-Platform-Version", "Not provided"
-                ),
-                "language": self.headers.get("Accept-Language", "Unknown"),
-                "referer": self.headers.get("Referer", "Direct"),
-                "page": urlsplit(self.path).path,
-                "date": current_time(),
-                "location": None
-            }
-
-            # Save to JSON
-            with data_lock:
-                visitors = load_visitors()
-                visitors.append(visitor)
-                save_visitors(visitors)
-
-                # Save to human-readable text
-                with open(DATA_FILE, "a", encoding="utf-8") as file:
-
-                    file.write("\n")
-                    file.write("=" * 55 + "\n")
-                    file.write("NEW VISITOR\n")
-                    file.write("=" * 55 + "\n")
-
-                    for key, value in visitor.items():
-                        file.write(
-                            f"{key.replace('_', ' ').title()}: {value}\n"
-                        )
-
-                    file.write("=" * 55 + "\n")
-
-            # Save to Cloudflare D1
-            save_to_d1(visitor)
-
-            print("New visitor:", browser, "-", self.client_address[0])
-
-        super().do_GET()
-
-
-    def end_headers(self):
-
-        self.send_header(
-            "Accept-CH",
-            "Sec-CH-UA-Platform-Version, Sec-CH-UA-Arch, Sec-CH-UA-Bitness"
-        )
-
-        if getattr(self, "new_visitor", False):
-            self.send_header(
-                "Set-Cookie",
-                f"visitor_id={self.visitor_id}; Max-Age=31536000; "
-                "Path=/; HttpOnly; SameSite=Lax"
-            )
-
-        super().end_headers()
-
+if not os.path.isdir(WEB_ROOT):
+    raise FileNotFoundError(
+        f"Website folder does not exist: {WEB_ROOT}"
+    )
 
 server = http.server.ThreadingHTTPServer(
-    ("192.168.1.208", 55555), MyHandler
+    (HOST, PORT),
+    MyHandler
 )
 
-print("Website running at http://192.168.1.208:55555")
-print("Visitor data saved to:", DATA_FILE)
-print("JSON data saved to:", JSON_FILE)
-print("Cloudflare D1 writes:", "Configured" if CLOUDFLARE_URL and CLOUDFLARE_TOKEN else "Not configured")
-print("Cloudflare D1 statistics:", CLOUDFLARE_STATS_URL or "Not configured")
+print("\n" + "=" * 55)
+print("LOCAL WEBSITE SERVER STARTED")
+print("=" * 55)
+print("Listening address:", server.server_address)
+print("Local URL: http://127.0.0.1:55555")
+print("LAN URL:   http://192.168.1.208:55555")
+print("Website folder:", WEB_ROOT)
+print("Visitor data:", DATA_FILE)
+print("JSON data:", JSON_FILE)
+print(
+    "Cloudflare D1 writes:",
+    "Configured" if CLOUDFLARE_URL and CLOUDFLARE_TOKEN
+    else "Not configured"
+)
+print("Cloudflare D1 statistics:", CLOUDFLARE_STATS_URL)
+print("=" * 55)
+print("Waiting for incoming requests...\n", flush=True)
 
-server.serve_forever()
+try:
+    server.serve_forever()
+
+except KeyboardInterrupt:
+    print("\nServer shutdown requested.")
+
+finally:
+    server.server_close()
+    print("Server stopped.")

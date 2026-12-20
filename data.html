@@ -4,7 +4,7 @@
     <title>Silly user data</title>
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="styles.css">
-    <script defer src="data.js"></script>
+    <script defer src="data.js?v=2"></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,7 +41,13 @@
             <canvas id="architectureChart" aria-label="Visitor architectures" role="img"></canvas>
         </div>
     </div>
-    <div class="box">Div 4</div>
+    <div class="box">
+        <h2>Languages</h2>
+        <div class="language-chart">
+            <canvas id="languageChart" aria-label="Visitor languages" role="img"></canvas>
+        </div>
+        <p id="languageDataStatus" role="status" aria-live="polite"></p>
+    </div>
     <div class="box">Div 5</div>
     <div class="box">
         <h2>Visitors over time</h2>
