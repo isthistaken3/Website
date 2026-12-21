@@ -120,6 +120,11 @@ async function loadVisitorData() {
             countBy(visitors, "architecture")
         );
 
+        makePieChart(
+            "pageChart",
+            countBy(visitors, "page")
+        );
+
         // Records are returned in D1 insertion order. Keep the existing
         // date-only x-axis labels so the chart does not become overcrowded.
         const dateLabels = visitors.map((visitor, index) => {

@@ -170,7 +170,7 @@ export default {
 
       try {
         const result = await env.DB.prepare(`
-          SELECT browser, operating_system, architecture, date
+          SELECT browser, operating_system, architecture, page, date
           FROM visitors
           ORDER BY rowid ASC
         `).all();
