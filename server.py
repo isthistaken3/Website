@@ -26,7 +26,7 @@ JSON_FILE = os.path.join(DATA_FOLDER, "visitors.json")
 
 os.makedirs(DATA_FOLDER, exist_ok=True)
 
-# Prevent simultaneous local file writes from interfering.
+# Prevent simultaneous local visitor-data writes from interfering.
 data_lock = threading.Lock()
 
 EST = timezone(timedelta(hours=-5), "EST")
@@ -65,7 +65,7 @@ def save_to_d1(visitor):
 
     if not CLOUDFLARE_URL or not CLOUDFLARE_TOKEN:
         print("WARNING: Cloudflare D1 credentials are not configured.")
-        return
+        return None
 
     try:
         data = json.dumps(visitor).encode("utf-8")
@@ -85,9 +85,11 @@ def save_to_d1(visitor):
             result = json.loads(response.read().decode("utf-8"))
 
             if result.get("success"):
-                print("Visitor saved to Cloudflare D1.")
+                print("Visitor visit recorded in Cloudflare D1.")
+                return result
             else:
                 print("Cloudflare D1 rejected visitor:", result)
+                return None
 
     except urllib.error.HTTPError as error:
         print("[D1 HTTP ERROR]", error.code)
@@ -95,12 +97,15 @@ def save_to_d1(visitor):
         print("Response body:", error.read().decode(
             "utf-8", errors="replace"
         ))
+        return None
 
     except urllib.error.URLError as error:
         print("[D1 CONNECTION ERROR]", error.reason)
+        return None
 
     except Exception as error:
         print("[D1 OTHER ERROR]", repr(error))
+        return None
 
 
 def update_geolocation_in_d1(visitor_id, geolocation, geo_accuracy):
@@ -165,12 +170,75 @@ def load_visitors():
         return []
 
     with open(JSON_FILE, "r", encoding="utf-8") as file:
-        return json.load(file)
+        visitors = json.load(file)
+
+    if not isinstance(visitors, list):
+        raise ValueError("Visitor JSON data must be a list.")
+
+    return visitors
 
 
 def save_visitors(visitors):
     with open(JSON_FILE, "w", encoding="utf-8") as file:
         json.dump(visitors, file, indent=4, ensure_ascii=False)
+
+
+def save_visitor_locally(visitor):
+    """Insert a visitor into JSON or increment its visit count."""
+
+    with data_lock:
+        visitors = load_visitors()
+        existing = next(
+            (
+                item for item in visitors
+                if item.get("visitor_id") == visitor["visitor_id"]
+            ),
+            None
+        )
+
+        if existing is None:
+            local_visitor = dict(visitor)
+            local_visitor["visits"] = 1
+            visitors.append(local_visitor)
+        else:
+            visits = existing.get("visits")
+            existing["visits"] = (
+                visits + 1 if type(visits) is int and visits > 0 else 2
+            )
+
+        save_visitors(visitors)
+        return existing is None
+
+
+def update_geolocation_in_json(visitor_id, geolocation, geo_accuracy):
+    """Update an existing visitor's geolocation in the local JSON file."""
+
+    with data_lock:
+        visitors = load_visitors()
+        visitor = next(
+            (
+                item for item in visitors
+                if item.get("visitor_id") == visitor_id
+            ),
+            None
+        )
+        if visitor is None:
+            return False
+
+        visitor["geolocation"] = geolocation
+        visitor["geo_accuracy"] = geo_accuracy
+        save_visitors(visitors)
+
+        with open(DATA_FILE, "a", encoding="utf-8") as file:
+            file.write("\nGEOLOCATION UPDATED\n")
+            file.write(f"Visitor ID: {visitor_id}\n")
+            file.write(
+                "Geolocation: "
+                f"{json.dumps(geolocation, ensure_ascii=False)}\n"
+            )
+            file.write(f"Geo Accuracy: {geo_accuracy}\n")
+
+    return True
 
 
 def visitor_category(value):
@@ -239,6 +307,19 @@ def identify_browser(ua):
     return browser, version, os_name, architecture
 
 
+def is_page_request(path):
+    if path.startswith("/api/"):
+        return False
+
+    static_extensions = {
+        ".css", ".js", ".mjs", ".json", ".xml", ".txt", ".ico",
+        ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif",
+        ".woff", ".woff2", ".ttf", ".otf", ".eot", ".mp4", ".webm",
+        ".mp3", ".pdf", ".zip", ".map"
+    }
+    return os.path.splitext(path)[1].lower() not in static_extensions
+
+
 # ============================================================
 # HTTP REQUEST HANDLER
 # ============================================================
@@ -262,8 +343,12 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         cookies = SimpleCookie()
         cookies.load(self.headers.get("Cookie", ""))
 
-        if "visitor_id" in cookies:
-            return cookies["visitor_id"].value, False
+        visitor_id = cookies.get("visitor_id")
+        if visitor_id and len(visitor_id.value) == 32 and all(
+            character in "0123456789abcdefABCDEF"
+            for character in visitor_id.value
+        ):
+            return visitor_id.value, False
 
         return uuid.uuid4().hex, True
 
@@ -313,9 +398,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         # from being served if something goes wrong.
         try:
             self.visitor_id, self.new_visitor = self.get_visitor_id()
+            page_path = urlsplit(self.path).path
 
-            if self.new_visitor:
-
+            if is_page_request(page_path):
                 ua = self.headers.get("User-Agent", "Unknown")
 
                 browser, version, os_name, architecture = (
@@ -336,7 +421,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                         "Accept-Language", "Unknown"
                     ),
                     "referer": self.headers.get("Referer", "Direct"),
-                    "page": urlsplit(self.path).path,
+                    "page": page_path,
                     "date": current_time(),
                     "location": None,
                     "geolocation": None,
@@ -344,39 +429,38 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                     "platform": "local"
                 }
 
-                # Save locally.
-                with data_lock:
+                try:
+                    is_new_local_visitor = save_visitor_locally(visitor)
+                except Exception as error:
+                    is_new_local_visitor = False
+                    print("[LOCAL JSON SAVE ERROR]", repr(error))
+                    traceback.print_exc()
 
-                    visitors = load_visitors()
-                    visitors.append(visitor)
-                    save_visitors(visitors)
+                result = save_to_d1(visitor)
 
-                    # Human-readable visitor log.
-                    with open(DATA_FILE, "a", encoding="utf-8") as file:
+                if result and result.get("inserted"):
+                    with data_lock:
+                        with open(DATA_FILE, "a", encoding="utf-8") as file:
+                            file.write("\n")
+                            file.write("=" * 55 + "\n")
+                            file.write("NEW VISITOR\n")
+                            file.write("=" * 55 + "\n")
 
-                        file.write("\n")
-                        file.write("=" * 55 + "\n")
-                        file.write("NEW VISITOR\n")
-                        file.write("=" * 55 + "\n")
+                            for key, value in visitor.items():
+                                file.write(
+                                    f"{key.replace('_', ' ').title()}: "
+                                    f"{value}\n"
+                                )
+                            file.write("=" * 55 + "\n")
 
-                        for key, value in visitor.items():
-                            file.write(
-                                f"{key.replace('_', ' ').title()}: "
-                                f"{value}\n"
-                            )
-
-                        file.write("=" * 55 + "\n")
-
-                # Save to Cloudflare D1.
-                save_to_d1(visitor)
-
-                print(
-                    "New visitor:",
-                    browser,
-                    "-",
-                    self.client_address[0],
-                    flush=True
-                )
+                if is_new_local_visitor:
+                    print(
+                        "New visitor:",
+                        browser,
+                        "-",
+                        self.client_address[0],
+                        flush=True
+                    )
 
         except Exception as error:
             print("\n[VISITOR TRACKING ERROR]", repr(error))
@@ -474,31 +558,20 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             "longitude": longitude
         }
 
-        with data_lock:
-            visitors = load_visitors()
-            visitor = next(
-                (
-                    item for item in visitors
-                    if item.get("visitor_id") == visitor_id
-                ),
-                None
-            )
-            if visitor is None:
+        try:
+            if not update_geolocation_in_json(
+                visitor_id,
+                geolocation,
+                geo_accuracy
+            ):
                 self.send_json(404, {"error": "Visitor record was not found."})
                 return
-
-            visitor["geolocation"] = geolocation
-            visitor["geo_accuracy"] = geo_accuracy
-            save_visitors(visitors)
-
-            with open(DATA_FILE, "a", encoding="utf-8") as file:
-                file.write("\nGEOLOCATION UPDATED\n")
-                file.write(f"Visitor ID: {visitor_id}\n")
-                file.write(
-                    "Geolocation: "
-                    f"{json.dumps(geolocation, ensure_ascii=False)}\n"
-                )
-                file.write(f"Geo Accuracy: {geo_accuracy}\n")
+        except Exception as error:
+            print("[LOCAL JSON GEOLOCATION UPDATE ERROR]", repr(error))
+            self.send_json(500, {
+                "error": "Unable to save geolocation locally."
+            })
+            return
 
         try:
             update_geolocation_in_d1(
@@ -648,8 +721,8 @@ print("Listening address:", server.server_address)
 print("Local URL: http://127.0.0.1:55555")
 print("LAN URL:   http://192.168.1.208:55555")
 print("Website folder:", WEB_ROOT)
-print("Visitor data:", DATA_FILE)
-print("JSON data:", JSON_FILE)
+print("Visitor log:", DATA_FILE)
+print("Visitor JSON:", JSON_FILE)
 print(
     "Cloudflare D1 writes:",
     "Configured" if CLOUDFLARE_URL and CLOUDFLARE_TOKEN

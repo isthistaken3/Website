@@ -94,7 +94,7 @@ function convertUtcDateToEst(value: unknown): unknown {
   return Number.isNaN(date.getTime()) ? value : formatEstDate(date);
 }
 
-// Insert one visitor into D1
+// Insert a new visitor or increment an existing visitor's visit count.
 async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
   const result = await env.DB.prepare(`
     INSERT INTO visitors (
@@ -112,9 +112,13 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
       location,
       geolocation,
       geo_accuracy,
-      platform
+      platform,
+      visits
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    ON CONFLICT(visitor_id) DO UPDATE SET
+      visits = COALESCE(visitors.visits, 1) + 1
+    RETURNING visits
   `).bind(
     visitor.visitor_id ?? null,
     visitor.ip ?? null,
@@ -132,9 +136,9 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     parseGeoAccuracy(visitor.geo_accuracy) ??
       getLegacyGeolocationAccuracy(visitor.geolocation),
     visitor.platform ?? null
-  ).run();
+  ).first<{ visits: number }>();
 
-  return result.meta.changes;
+  return result?.visits ?? null;
 }
 
 // Check for the visitor_id cookie
@@ -143,7 +147,7 @@ function getVisitorId(request: Request): string | null {
 
   const match = cookies.match(/(?:^|;\s*)visitor_id=([^;]+)/);
 
-  return match ? match[1] : null;
+  return match && /^[a-f0-9]{32}$/i.test(match[1]) ? match[1] : null;
 }
 
 function parseGeolocation(value: unknown): {
@@ -306,7 +310,7 @@ export default {
 
       try {
         const result = await env.DB.prepare(`
-          SELECT browser, operating_system, architecture, page, date
+          SELECT browser, operating_system, architecture, page, date, visits
           FROM visitors
           ORDER BY rowid ASC
         `).all();
@@ -340,7 +344,7 @@ export default {
 
       try {
         const result = await env.DB.prepare(`
-          SELECT preferred_language AS language, COUNT(*) AS total
+          SELECT preferred_language AS language, SUM(visits) AS total
           FROM (
             SELECT CASE
               WHEN language IS NULL
@@ -354,7 +358,8 @@ export default {
                 ),
                 'Unknown'
               )
-            END AS preferred_language
+            END AS preferred_language,
+            COALESCE(visits, 1) AS visits
             FROM visitors
           )
           GROUP BY preferred_language
@@ -380,116 +385,6 @@ export default {
     }
 
     // ------------------------------------
-    // IMPORT EXISTING VISITORS FROM GITHUB
-    // ------------------------------------
-
-    if (url.pathname === "/api/import-visitors") {
-      if (request.method !== "POST") {
-        return Response.json(
-          { error: "Use POST to run the import." },
-          { status: 405 }
-        );
-      }
-
-      if (
-        request.headers.get("Authorization") !==
-        `Bearer ${env.IMPORT_TOKEN}`
-      ) {
-        return Response.json(
-          { error: "Unauthorized." },
-          { status: 401 }
-        );
-      }
-
-      try {
-        const githubURL =
-          "https://raw.githubusercontent.com/isthistaken3/Website/refs/heads/main/visitors.json";
-
-        const githubResponse = await fetch(githubURL);
-
-        if (!githubResponse.ok) {
-          return Response.json(
-            { error: "Could not download JSON from GitHub." },
-            { status: 502 }
-          );
-        }
-
-        const visitors = await githubResponse.json() as Record<string, unknown>[];
-
-        if (!Array.isArray(visitors)) {
-          return Response.json(
-            { error: "GitHub JSON is not an array." },
-            { status: 400 }
-          );
-        }
-
-        const existing = await env.DB
-          .prepare("SELECT COUNT(*) AS total FROM visitors")
-          .first<{ total: number }>();
-
-        if (existing && existing.total > 0) {
-          return Response.json({
-            error: "Import cancelled. The visitors table is not empty.",
-            existing_records: existing.total
-          }, { status: 409 });
-        }
-
-        const batchSize = 50;
-        let imported = 0;
-
-        for (let i = 0; i < visitors.length; i += batchSize) {
-          const chunk = visitors.slice(i, i + batchSize);
-
-          const statements = chunk.map(visitor =>
-            env.DB.prepare(`
-              INSERT INTO visitors (
-                visitor_id, ip, browser, browser_version,
-                operating_system, architecture,
-                platform_version_hint, language,
-                referrer, page, date, location, geolocation,
-                geo_accuracy
-              )
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `).bind(
-              visitor.visitor_id == null ? null : String(visitor.visitor_id),
-              visitor.ip == null ? null : String(visitor.ip),
-              visitor.browser == null ? null : String(visitor.browser),
-              visitor.browser_version == null ? null : String(visitor.browser_version),
-              visitor.operating_system == null ? null : String(visitor.operating_system),
-              visitor.architecture == null ? null : String(visitor.architecture),
-              visitor.platform_version_hint == null ? null : String(visitor.platform_version_hint),
-              visitor.language == null ? null : String(visitor.language),
-              visitor.referer == null && visitor.referrer == null
-                ? null
-                : String(visitor.referer ?? visitor.referrer),
-              visitor.page == null ? null : String(visitor.page),
-              visitor.date == null ? null : String(convertUtcDateToEst(visitor.date)),
-              visitor.location == null ? null : String(visitor.location),
-              serializeGeolocation(visitor.geolocation),
-              parseGeoAccuracy(visitor.geo_accuracy) ??
-                getLegacyGeolocationAccuracy(visitor.geolocation)
-            )
-          );
-
-          await env.DB.batch(statements);
-          imported += chunk.length;
-        }
-
-        return Response.json({
-          success: true,
-          message: "Visitor import completed.",
-          imported
-        });
-
-      } catch (error) {
-        return Response.json({
-          success: false,
-          error: error instanceof Error ? error.message : String(error)
-        }, { status: 500 });
-      }
-    }
-
-    // ------------------------------------
     // RECEIVE VISITORS FROM LOCAL SERVER.PY
     // ------------------------------------
 
@@ -507,16 +402,25 @@ export default {
 
       try {        
         const visitor = await request.json() as Record<string, unknown>;
+        if (
+          typeof visitor.visitor_id !== "string" ||
+          !/^[a-f0-9]{32}$/i.test(visitor.visitor_id)
+        ) {
+          return Response.json({ error: "Invalid visitor ID." }, {
+            status: 400
+          });
+        }
 
         // This request comes from the local Python server.
         visitor.platform = "local";
 
-        const changes = await saveVisitor(env, visitor);
+        const visits = await saveVisitor(env, visitor);
 
         return Response.json({
           success: true,
-          message: "Visitor saved to D1.",
-          rows_written: changes
+          message: "Visitor visit recorded in D1.",
+          inserted: visits === 1,
+          visits
         });
 
       } catch (error) {
@@ -622,58 +526,54 @@ export default {
         newVisitor = true;
       }
 
-      if (newVisitor) {
-        const ua = request.headers.get("User-Agent") || "Unknown";
+      const ua = request.headers.get("User-Agent") || "Unknown";
 
-        const {
-          browser,
-          version,
-          os,
-          architecture
-        } = identifyBrowser(ua);
+      const {
+        browser,
+        version,
+        os,
+        architecture
+      } = identifyBrowser(ua);
 
-        const visitor = {
-          visitor_id: visitorId,
-          ip: request.headers.get("CF-Connecting-IP") || "Unknown",
-          browser,
-          browser_version: version,
-          operating_system: os,
-          architecture,
-          platform_version_hint:
-            request.headers.get("Sec-CH-UA-Platform-Version") || "Not provided",
-          language:
-            request.headers.get("Accept-Language") || "Unknown",
-          referer:
-            request.headers.get("Referer") || "Direct",
-          page: url.pathname,
-          date: formatEstDate(new Date()),
-          location: null,
-          geolocation: null,
-          geo_accuracy: null,
-          platform: "Cloudflare"
-        };
+      const visitor = {
+        visitor_id: visitorId,
+        ip: request.headers.get("CF-Connecting-IP") || "Unknown",
+        browser,
+        browser_version: version,
+        operating_system: os,
+        architecture,
+        platform_version_hint:
+          request.headers.get("Sec-CH-UA-Platform-Version") || "Not provided",
+        language:
+          request.headers.get("Accept-Language") || "Unknown",
+        referer:
+          request.headers.get("Referer") || "Direct",
+        page: url.pathname,
+        date: formatEstDate(new Date()),
+        location: null,
+        geolocation: null,
+        geo_accuracy: null,
+        platform: "Cloudflare"
+      };
 
-        try {
-          const changes = await saveVisitor(env, visitor);
-
-          if (changes > 0) {
-            // Only set the cookie after D1 successfully records the visitor
-            const response = await env.ASSETS.fetch(request);
-
-            const finalResponse = new Response(response.body, response);
-
-            finalResponse.headers.append(
-              "Set-Cookie",
-              `visitor_id=${visitorId}; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax`
-            );
-
-            return finalResponse;
-          }
-
-        } catch (error) {
-          console.error("D1 visitor recording failed:", error);
-        }
+      try {
+        await saveVisitor(env, visitor);
+      } catch (error) {
+        console.error("D1 visitor recording failed:", error);
       }
+
+      const response = await env.ASSETS.fetch(request);
+
+      if (newVisitor) {
+        const finalResponse = new Response(response.body, response);
+        finalResponse.headers.append(
+          "Set-Cookie",
+          `visitor_id=${visitorId}; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax`
+        );
+        return finalResponse;
+      }
+
+      return response;
     }
 
     // ------------------------------------

@@ -20,9 +20,14 @@ async function loadVisitorData() {
     function countBy(visitors, field) {
         return visitors.reduce((counts, visitor) => {
             const category = categoryLabel(visitor[field]);
-            counts[category] = (counts[category] || 0) + 1;
+            counts[category] = (counts[category] || 0) + visitCount(visitor);
             return counts;
         }, {});
+    }
+
+    function visitCount(visitor) {
+        const visits = Number(visitor.visits);
+        return Number.isFinite(visits) && visits > 0 ? visits : 1;
     }
 
     function makePieChart(
@@ -108,7 +113,11 @@ async function loadVisitorData() {
             throw new Error("D1 returned data in an unexpected format.");
         }
 
-        countElement.textContent = visitors.length.toLocaleString();
+        const totalVisits = visitors.reduce(
+            (total, visitor) => total + visitCount(visitor),
+            0
+        );
+        countElement.textContent = totalVisits.toLocaleString();
 
         makePieChart(
             "visitorChart",
@@ -140,6 +149,11 @@ async function loadVisitorData() {
                 ? `${match[2]}/${match[3]}`
                 : `Entry ${index + 1}`;
         });
+        let cumulativeVisits = 0;
+        const cumulativeVisitCounts = visitors.map(visitor => {
+            cumulativeVisits += visitCount(visitor);
+            return cumulativeVisits;
+        });
 
         new Chart(document.getElementById("visitorCountChart"), {
             type: "line",
@@ -147,7 +161,7 @@ async function loadVisitorData() {
                 labels: dateLabels,
                 datasets: [{
                     label: "Total visitors",
-                    data: visitors.map((_, index) => index + 1),
+                    data: cumulativeVisitCounts,
                     borderColor: "rgb(0, 100, 180)",
                     backgroundColor: "rgba(0, 100, 180, 0.2)",
                     fill: true,

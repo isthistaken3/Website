@@ -4254,7 +4254,12 @@
         "page": "/",
         "date": "2026-12-20 18:36:13 EST",
         "location": null,
-        "platform": "local"
+        "platform": "local",
+        "geolocation": {
+            "latitude": 39.99609181456059,
+            "longitude": -75.23116058652997
+        },
+        "geo_accuracy": 292
     },
     {
         "visitor_id": "42d8d2aa340e40bd94e8dd508ed5f7a1",
@@ -4442,5 +4447,42 @@
         "page": "/",
         "date": "2026-12-21 07:15:36 EST",
         "location": null
+    },
+    {
+        "visitor_id": "83752031d8dc4013ab67d910b63eff6b",
+        "ip": "127.0.0.1",
+        "browser": "Microsoft Edge",
+        "browser_version": "159.0.0.0",
+        "operating_system": "Windows 10/11",
+        "architecture": "64-bit",
+        "platform_version_hint": "\"19.0.0\"",
+        "language": "en-US,en;q=0.9",
+        "referer": "http://127.0.0.1:55555/data",
+        "page": "/",
+        "date": "2026-12-21 14:01:10 EST",
+        "location": null,
+        "geolocation": {
+            "latitude": 39.99629426011605,
+            "longitude": -75.23034560063829
+        },
+        "geo_accuracy": 231,
+        "platform": "local"
+    },
+    {
+        "visitor_id": "7255b860663843ee83c0fc20f2baf4f5",
+        "ip": "127.0.0.1",
+        "browser": "G***le Chrome",
+        "browser_version": "150.0.7871.250",
+        "operating_system": "Windows 10/11",
+        "architecture": "64-bit",
+        "platform_version_hint": "Not provided",
+        "language": "en-US",
+        "referer": "Direct",
+        "page": "/data",
+        "date": "2026-12-21 14:04:36 EST",
+        "location": null,
+        "geolocation": null,
+        "geo_accuracy": null,
+        "platform": "local"
     }
 ]
