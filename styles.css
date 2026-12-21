@@ -25,6 +25,13 @@ nav a:hover {
 }
 
 
+h2 {
+    font-size: 28px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
 
 @font-face {
   font-family: "MySegoe";
@@ -49,6 +56,21 @@ p {
   font-family: "MySegoe", sans-serif;
 }
 
+.data-links {
+  padding: 10px 20px;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 4px;
+  border-radius: 15px;
+  transition-duration: 0.35s;
+  font-family: "MySegoe", sans-serif;
+}
+
+.data-links:hover {
+  background-color: darkblue;
+  color: white;
+}
+
 /*GENERIC BUTTON, make button ID with non hover color 
 and ID:hover with hover color. Do not modify .button
  or add .button:hover. WORKING examples below, DO 
@@ -64,6 +86,7 @@ and ID:hover with hover color. Do not modify .button
   font-family: "MySegoe", sans-serif;
 }
 
+
 /*Below is a button with the color set to orange
 when not hovered. No :hover means the color
 of the button when not hovered.*/
@@ -71,6 +94,10 @@ of the button when not hovered.*/
 #SegoeUIbutton {
   background-color: orange;
   color: black;
+  padding: 10px 20px;
+  border-radius: 15px;
+  text-decoration: none;
+  transition-duration: 0.35s;
 }
 /*This has :hover, which means the color will 
 change to dark orange after hovering.*/
@@ -113,6 +140,151 @@ change to dark orange after hovering.*/
     gap: 20px;
 }
 
+        .data-dashboard {
+            --globe-panel: rgba(15, 23, 36, 0.88);
+            --globe-border: rgba(148, 174, 207, 0.14);
+            --globe-muted: #92a2b8;
+            --globe-text: #e9f1fb;
+            width: min(1540px, calc(100% - 48px));
+            margin: 52px auto 64px;
+            color: var(--globe-text);
+        }
+
+        .data-dashboard,
+        .data-dashboard * {
+            box-sizing: border-box;
+        }
+
+        .data-heading {
+            margin-bottom: 26px;
+        }
+
+        .data-heading h1 {
+            margin: 4px 0 2px;
+            font-size: clamp(2rem, 3.8vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.045em;
+            text-align: left;
+        }
+
+        .data-heading p {
+            margin: 7px 0 0;
+            color: var(--globe-muted);
+            font-size: 0.98rem;
+        }
+
+        .data-print-button {
+            margin-top: 14px;
+            padding: 9px 13px;
+            border: 1px solid rgba(157, 181, 211, 0.2);
+            border-radius: 8px;
+            background: rgba(38, 55, 77, 0.72);
+            color: #dce8f6;
+            font-size: 0.73rem;
+            cursor: pointer;
+            transition: transform 0.35s ease, background 160ms ease, border-color 160ms ease;
+        }
+
+        .data-print-button:hover {
+            border-color: rgba(125, 179, 241, 0.5);
+            background: #263d59;
+            transform: scale(1.08);
+        }
+
+        .data-dashboard .container {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .data-dashboard .box,
+        .data-dashboard .page-chart-box {
+            height: 500px;
+            overflow: hidden;
+            padding: 20px 19px;
+            border: 1px solid var(--globe-border);
+            border-radius: 17px;
+            background:
+                linear-gradient(135deg, rgba(33, 48, 69, 0.62), rgba(13, 20, 32, 0.94));
+            box-shadow: 0 18px 55px rgba(0, 0, 0, 0.24);
+            color: var(--globe-text);
+            backdrop-filter: blur(18px);
+        }
+
+        .data-dashboard .box:hover {
+            background:
+                linear-gradient(135deg, rgba(33, 48, 69, 0.62), rgba(13, 20, 32, 0.94));
+            transform: none;
+        }
+
+        .data-dashboard .box h2 {
+            margin: 0 0 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--globe-border);
+            color: #edf4fc;
+            font-size: 1.18rem;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .data-dashboard .box p {
+            color: var(--globe-muted);
+            font-size: 0.82rem;
+        }
+
+        .data-dashboard .box strong {
+            color: #f3f7fd;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .data-dashboard .browser-chart,
+        .data-dashboard .os-chart,
+        .data-dashboard .architecture-chart,
+        .data-dashboard .language-chart {
+            height: 400px;
+        }
+
+        .data-dashboard .visitor-count-chart {
+            height: 360px;
+        }
+
+        @media (max-width: 1120px) {
+            .data-dashboard .container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .data-dashboard {
+                width: calc(100% - 24px);
+                margin: 28px auto 38px;
+            }
+
+            .data-heading h1 {
+                font-size: 2rem;
+            }
+
+            .data-dashboard .container {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .data-dashboard .box,
+            .data-dashboard .page-chart-box {
+                height: 470px;
+                padding: 16px;
+            }
+
+            .data-dashboard .browser-chart,
+            .data-dashboard .os-chart,
+            .data-dashboard .architecture-chart,
+            .data-dashboard .language-chart {
+                height: 370px;
+            }
+
+            .data-dashboard .visitor-count-chart {
+                height: 330px;
+            }
+        }
 .box {
     height: 500px;
     background-color: lightskyblue;
