@@ -58,6 +58,9 @@ CLOUDFLARE_STATS_URL = (
 CLOUDFLARE_LANGUAGE_STATS_URL = (
     "https://get.windows11now.workers.dev/api/language-stats"
 )
+CLOUDFLARE_GLOBE_URL = (
+    "https://get.windows11now.workers.dev/api/visitor-globe"
+)
 
 
 def save_to_d1(visitor):
@@ -368,6 +371,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
     def serve_d1_language_stats(self):
         return serve_d1_stats(self, CLOUDFLARE_LANGUAGE_STATS_URL)
 
+    def serve_d1_visitor_globe(self):
+        return serve_d1_stats(self, CLOUDFLARE_GLOBE_URL)
+
     # --------------------------------------------------------
     # GET REQUESTS
     # --------------------------------------------------------
@@ -389,6 +395,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
             return
         if stats_path == "/api/language-stats":
             self.serve_d1_language_stats()
+            return
+        if stats_path == "/api/visitor-globe":
+            self.serve_d1_visitor_globe()
             return
         if stats_path == "/api/geolocation":
             self.send_json(405, {"error": "Use POST."})

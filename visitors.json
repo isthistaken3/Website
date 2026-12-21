@@ -4466,7 +4466,8 @@
             "longitude": -75.23034560063829
         },
         "geo_accuracy": 231,
-        "platform": "local"
+        "platform": "local",
+        "visits": 9
     },
     {
         "visitor_id": "7255b860663843ee83c0fc20f2baf4f5",
@@ -4484,5 +4485,41 @@
         "geolocation": null,
         "geo_accuracy": null,
         "platform": "local"
+    },
+    {
+        "visitor_id": "3d54c83ee76044a08fdee25b64b9b875",
+        "ip": "127.0.0.1",
+        "browser": "G***le Chrome",
+        "browser_version": "150.0.7871.250",
+        "operating_system": "Windows 10/11",
+        "architecture": "64-bit",
+        "platform_version_hint": "Not provided",
+        "language": "en-US",
+        "referer": "Direct",
+        "page": "/visitor-globe",
+        "date": "2026-12-21 14:52:17 EST",
+        "location": null,
+        "geolocation": null,
+        "geo_accuracy": null,
+        "platform": "local",
+        "visits": 15
+    },
+    {
+        "visitor_id": "b0adf5c50db44beb9f9a3c60db0bc50c",
+        "ip": "127.0.0.1",
+        "browser": "Unknown (bot)",
+        "browser_version": "Unknown",
+        "operating_system": "Windows 10/11",
+        "architecture": "Unknown (bot)",
+        "platform_version_hint": "Not provided",
+        "language": "Unknown",
+        "referer": "Direct",
+        "page": "/visitor-globe",
+        "date": "2026-12-21 15:05:35 EST",
+        "location": null,
+        "geolocation": null,
+        "geo_accuracy": null,
+        "platform": "local",
+        "visits": 1
     }
 ]

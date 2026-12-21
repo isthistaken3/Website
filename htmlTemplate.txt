@@ -15,8 +15,7 @@
 <nav>
     <a href="index.html">Home</a>
     <a href="/data">Data</a>
-    <a href="projects.html">Projects</a>
-    <a href="contact.html">Contact</a>
+    <a href="/visitor-globe">Visitor globe</a>
 </nav>
 
 

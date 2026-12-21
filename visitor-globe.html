@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Visitor globe | Visitor intelligence</title>
+    <meta name="description" content="Explore visitor locations and activity on an interactive 3D globe.">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script defer src="https://unpkg.com/globe.gl@2.45.0/dist/globe.gl.min.js"></script>
+    <script defer src="/globe.js"></script>
+</head>
+
+<body>
+
+<!--NAVIGATION BAR-->
+<nav>
+    <a href="/">Home</a>
+    <a href="/data">Data</a>
+    <a href="/visitor-globe">Visitor globe</a>
+</nav>
+
+<main class="globe-dashboard">
+    <header class="globe-heading">
+        <div>
+            <h1>Visitor globe</h1>
+            <p class="globe-intro">Explore where your audience connects from.</p>
+        </div>
+        <span class="globe-data-status" id="globe-data-status" role="status" aria-live="polite">
+            <span class="globe-status-dot" aria-hidden="true"></span>
+            Connecting to D1
+        </span>
+    </header>
+
+    <section class="globe-statistics" aria-label="Visitor statistics">
+        <article class="globe-stat">
+            <span class="globe-stat-label">On the globe</span>
+            <strong id="stat-total">—</strong>
+            <span class="globe-stat-note">visitors with coordinates</span>
+        </article>
+        <article class="globe-stat">
+            <span class="globe-stat-label">Local</span>
+            <strong id="stat-local">—</strong>
+            <span class="globe-stat-note">in current view</span>
+        </article>
+        <article class="globe-stat">
+            <span class="globe-stat-label">Cloudflare</span>
+            <strong id="stat-cloudflare">—</strong>
+            <span class="globe-stat-note">in current view</span>
+        </article>
+        <article class="globe-stat">
+            <span class="globe-stat-label">Visible</span>
+            <strong id="stat-visible">—</strong>
+            <span class="globe-stat-note">after filters</span>
+        </article>
+        <article class="globe-stat">
+            <span class="globe-stat-label">Without coordinates</span>
+            <strong id="stat-excluded">—</strong>
+            <span class="globe-stat-note">not plotted</span>
+        </article>
+    </section>
+
+    <section class="globe-explorer" aria-label="Interactive visitor map">
+        <div class="globe-main-column">
+            <div class="globe-toolbar">
+                <div class="globe-filters">
+                    <label>
+                        <span>Platform</span>
+                        <select id="platform-filter">
+                            <option value="all">All visitors</option>
+                            <option value="local">Local only</option>
+                            <option value="cloudflare">Cloudflare only</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Country</span>
+                        <select id="country-filter">
+                            <option value="all">All countries</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>From</span>
+                        <input id="date-from" type="date" aria-label="Visitors from date">
+                    </label>
+                    <label>
+                        <span>To</span>
+                        <input id="date-to" type="date" aria-label="Visitors to date">
+                    </label>
+                </div>
+                <button class="globe-reset" id="reset-view" type="button">Reset view</button>
+            </div>
+
+            <div class="globe-stage">
+                <div id="globe-container" aria-label="3D globe showing visitor locations"></div>
+                <div class="globe-loading" id="globe-message" role="status" aria-live="polite">
+                    <span class="globe-loading-ring" aria-hidden="true"></span>
+                    <span>Loading visitor locations…</span>
+                </div>
+                <div class="globe-legend" aria-label="Marker legend">
+                    <span><i class="legend-dot legend-local"></i>Local</span>
+                    <span><i class="legend-dot legend-cloudflare"></i>Cloudflare</span>
+                    <span class="globe-legend-note">IP-based positions are approximate</span>
+                </div>
+                <span class="globe-hint">Drag to explore <span aria-hidden="true">·</span> Scroll to zoom</span>
+            </div>
+        </div>
+
+        <aside class="visitor-card" aria-label="Selected visitor">
+            <div class="visitor-card-heading">
+                <div>
+                    <p class="globe-eyebrow">VISITOR DETAILS</p>
+                    <h2 id="visitor-title">Select a marker</h2>
+                </div>
+                <span class="visitor-platform-badge" id="visitor-platform-badge">—</span>
+            </div>
+            <div class="visitor-group-picker" id="visitor-group-picker" hidden>
+                <p id="visitor-group-heading"></p>
+                <div class="visitor-group-list" id="visitor-group-list"></div>
+            </div>
+            <div id="visitor-empty" class="visitor-empty">
+                <span class="visitor-empty-icon" aria-hidden="true">◎</span>
+                <p>Choose a glowing marker to explore its visitor details.</p>
+            </div>
+            <div id="visitor-details" class="visitor-details" hidden>
+                <section class="visitor-detail-section">
+                    <h3>Overview</h3>
+                    <dl>
+                        <div><dt>Location</dt><dd id="detail-location"></dd></div>
+                        <div><dt>IP address</dt><dd id="detail-ip"></dd></div>
+                        <div><dt>Browser</dt><dd id="detail-browser"></dd></div>
+                        <div><dt>Operating system</dt><dd id="detail-os"></dd></div>
+                        <div><dt>Device</dt><dd id="detail-device"></dd></div>
+                    </dl>
+                    <p class="visitor-location-note" id="detail-location-source"></p>
+                </section>
+                <section class="visitor-detail-section">
+                    <h3>Visit activity</h3>
+                    <dl>
+                        <div><dt>First recorded</dt><dd id="detail-first-visit"></dd></div>
+                        <div><dt>Total visits</dt><dd id="detail-visits"></dd></div>
+                        <div><dt>Last visit</dt><dd id="detail-last-visit"></dd></div>
+                    </dl>
+                </section>
+                <section class="visitor-detail-section">
+                    <h3>Additional details</h3>
+                    <dl>
+                        <div><dt>Last page recorded</dt><dd id="detail-page"></dd></div>
+                        <div><dt>Referrer</dt><dd id="detail-referrer"></dd></div>
+                        <div><dt>Language</dt><dd id="detail-language"></dd></div>
+                        <div><dt>Architecture</dt><dd id="detail-architecture"></dd></div>
+                        <div><dt>Browser version</dt><dd id="detail-browser-version"></dd></div>
+                        <div><dt>Platform version</dt><dd id="detail-platform-version"></dd></div>
+                    </dl>
+                </section>
+            </div>
+            <p class="visitor-card-footnote">Visitor records are read directly from Cloudflare D1.</p>
+        </aside>
+    </section>
+</main>
+
+</body>
+</html>

@@ -117,7 +117,10 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     )
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     ON CONFLICT(visitor_id) DO UPDATE SET
-      visits = COALESCE(visitors.visits, 1) + 1
+      visits = COALESCE(visitors.visits, 1) + 1,
+      location = COALESCE(visitors.location, excluded.location),
+      geolocation = COALESCE(visitors.geolocation, excluded.geolocation),
+      geo_accuracy = COALESCE(visitors.geo_accuracy, excluded.geo_accuracy)
     RETURNING visits
   `).bind(
     visitor.visitor_id ?? null,
@@ -131,7 +134,7 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     visitor.referer ?? visitor.referrer ?? null,
     visitor.page ?? null,
     convertUtcDateToEst(visitor.date ?? null),
-    visitor.location ?? null,
+    serializeLocation(visitor.location),
     serializeGeolocation(visitor.geolocation),
     parseGeoAccuracy(visitor.geo_accuracy) ??
       getLegacyGeolocationAccuracy(visitor.geolocation),
@@ -204,6 +207,12 @@ function getLegacyGeolocationAccuracy(value: unknown): number | null {
 function serializeGeolocation(value: unknown): string | null {
   const coordinates = parseGeolocation(value);
   return coordinates ? JSON.stringify(coordinates) : null;
+}
+
+function serializeLocation(value: unknown): string | null {
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object") return JSON.stringify(value);
+  return null;
 }
 
 // Check whether a request is for a page rather than a static asset
@@ -326,6 +335,55 @@ export default {
         return Response.json(
           {
             error: "Unable to read visitor statistics.",
+            details: error instanceof Error ? error.message : String(error)
+          },
+          { status: 500, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+    }
+
+    // Globe details are read directly from the existing D1 visitor records.
+    if (url.pathname === "/api/visitor-globe") {
+      if (request.method !== "GET") {
+        return Response.json(
+          { error: "Use GET." },
+          { status: 405, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+
+      try {
+        const result = await env.DB.prepare(`
+          SELECT
+            ip,
+            browser,
+            browser_version,
+            operating_system,
+            architecture,
+            platform_version_hint,
+            language,
+            referrer,
+            page,
+            date,
+            location,
+            geolocation,
+            geo_accuracy,
+            platform,
+            visits
+          FROM visitors
+          ORDER BY rowid ASC
+        `).all();
+
+        return Response.json(result.results ?? [], {
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        });
+      } catch (error) {
+        console.error("Unable to read visitor globe data from D1:", error);
+        return Response.json(
+          {
+            error: "Unable to read visitor globe data.",
             details: error instanceof Error ? error.message : String(error)
           },
           { status: 500, headers: { "Cache-Control": "no-store" } }
@@ -535,6 +593,29 @@ export default {
         architecture
       } = identifyBrowser(ua);
 
+      const cf = request.cf;
+      const latitude = Number(cf?.latitude);
+      const longitude = Number(cf?.longitude);
+      const cfCoordinates =
+        Number.isFinite(latitude) &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        Number.isFinite(longitude) &&
+        longitude >= -180 &&
+        longitude <= 180
+          ? { latitude, longitude }
+          : null;
+      const cfLocation = cf
+        ? {
+            city: cf.city,
+            region: cf.region,
+            country: cf.country,
+            country_code: cf.country,
+            timezone: cf.timezone,
+            source: "Cloudflare IP geolocation"
+          }
+        : null;
+
       const visitor = {
         visitor_id: visitorId,
         ip: request.headers.get("CF-Connecting-IP") || "Unknown",
@@ -550,8 +631,8 @@ export default {
           request.headers.get("Referer") || "Direct",
         page: url.pathname,
         date: formatEstDate(new Date()),
-        location: null,
-        geolocation: null,
+        location: cfLocation,
+        geolocation: cfCoordinates,
         geo_accuracy: null,
         platform: "Cloudflare"
       };
