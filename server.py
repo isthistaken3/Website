@@ -7,6 +7,7 @@ import threading
 import urllib.request
 import urllib.error
 import traceback
+import math
 
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
@@ -42,6 +43,11 @@ CLOUDFLARE_URL = os.environ.get(
 
 CLOUDFLARE_TOKEN = os.environ.get(
     "CF_VISITOR_API_TOKEN",
+    ""
+)
+
+CLOUDFLARE_GEOLOCATION_URL = os.environ.get(
+    "CF_VISITOR_GEOLOCATION_API_URL",
     ""
 )
 
@@ -95,6 +101,53 @@ def save_to_d1(visitor):
 
     except Exception as error:
         print("[D1 OTHER ERROR]", repr(error))
+
+
+def update_geolocation_in_d1(visitor_id, geolocation, geo_accuracy):
+    """Update an existing visitor's geolocation through the Worker."""
+
+    if not CLOUDFLARE_TOKEN:
+        raise RuntimeError("Cloudflare D1 credentials are not configured.")
+
+    endpoint = CLOUDFLARE_GEOLOCATION_URL
+    if not endpoint and CLOUDFLARE_URL:
+        parsed_url = urlsplit(CLOUDFLARE_URL)
+        if parsed_url.path.endswith("/api/add-visitor"):
+            endpoint = parsed_url._replace(
+                path=parsed_url.path[:-len("add-visitor")] +
+                "update-geolocation",
+                query="",
+                fragment=""
+            ).geturl()
+
+    if not endpoint:
+        raise RuntimeError(
+            "Cloudflare geolocation API URL is not configured. "
+            "Set CF_VISITOR_GEOLOCATION_API_URL or use an "
+            "CF_VISITOR_API_URL ending in /api/add-visitor."
+        )
+
+    data = json.dumps({
+        "visitor_id": visitor_id,
+        "geolocation": geolocation,
+        "geo_accuracy": geo_accuracy
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        endpoint,
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {CLOUDFLARE_TOKEN}",
+            "User-Agent": "MyWebsite-Visitor-Collector/1.0"
+        },
+        method="POST"
+    )
+
+    with urllib.request.urlopen(request, timeout=10) as response:
+        result = json.loads(response.read().decode("utf-8"))
+
+    if not result.get("success"):
+        raise RuntimeError(f"Cloudflare D1 rejected geolocation: {result}")
 
 
 # ============================================================
@@ -252,6 +305,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         if stats_path == "/api/language-stats":
             self.serve_d1_language_stats()
             return
+        if stats_path == "/api/geolocation":
+            self.send_json(405, {"error": "Use POST."})
+            return
 
         # Visitor tracking must never prevent HTML pages
         # from being served if something goes wrong.
@@ -283,6 +339,8 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                     "page": urlsplit(self.path).path,
                     "date": current_time(),
                     "location": None,
+                    "geolocation": None,
+                    "geo_accuracy": None,
                     "platform": "local"
                 }
 
@@ -326,6 +384,136 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
 
         # Always attempt to serve the requested page.
         super().do_GET()
+
+    def send_json(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header(
+            "Content-Type",
+            "application/json; charset=utf-8"
+        )
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if urlsplit(self.path).path != "/api/geolocation":
+            self.send_json(404, {"error": "Not found."})
+            return
+
+        origin = urlsplit(self.headers.get("Origin", ""))
+        host = self.headers.get("Host", "").lower()
+        if (
+            origin.scheme != "http" or
+            origin.netloc.lower() != host or
+            origin.path
+        ):
+            self.send_json(403, {"error": "Same-origin requests only."})
+            return
+
+        content_type = self.headers.get("Content-Type", "")
+        if content_type.split(";", 1)[0].strip().lower() != "application/json":
+            self.send_json(415, {"error": "Use application/json."})
+            return
+
+        try:
+            content_length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self.send_json(400, {"error": "Invalid Content-Length."})
+            return
+
+        if content_length <= 0 or content_length > 4096:
+            self.send_json(400, {"error": "Invalid request size."})
+            return
+
+        try:
+            body = json.loads(self.rfile.read(content_length).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self.send_json(400, {"error": "Invalid JSON."})
+            return
+
+        if (
+            not isinstance(body, dict) or
+            not isinstance(body.get("geolocation"), dict)
+        ):
+            self.send_json(400, {"error": "Invalid geolocation data."})
+            return
+
+        requested_geolocation = body["geolocation"]
+        latitude = requested_geolocation.get("latitude")
+        longitude = requested_geolocation.get("longitude")
+        geo_accuracy = body.get(
+            "geo_accuracy",
+            requested_geolocation.get("accuracy")
+        )
+
+        if (
+            type(latitude) not in (int, float) or
+            not math.isfinite(latitude) or
+            not -90 <= latitude <= 90 or
+            type(longitude) not in (int, float) or
+            not math.isfinite(longitude) or
+            not -180 <= longitude <= 180 or
+            type(geo_accuracy) not in (int, float) or
+            not math.isfinite(geo_accuracy) or
+            geo_accuracy < 0
+        ):
+            self.send_json(400, {"error": "Invalid geolocation coordinates."})
+            return
+
+        cookies = SimpleCookie()
+        cookies.load(self.headers.get("Cookie", ""))
+        if "visitor_id" not in cookies:
+            self.send_json(401, {"error": "Visitor cookie is missing."})
+            return
+
+        visitor_id = cookies["visitor_id"].value
+        geolocation = {
+            "latitude": latitude,
+            "longitude": longitude
+        }
+
+        with data_lock:
+            visitors = load_visitors()
+            visitor = next(
+                (
+                    item for item in visitors
+                    if item.get("visitor_id") == visitor_id
+                ),
+                None
+            )
+            if visitor is None:
+                self.send_json(404, {"error": "Visitor record was not found."})
+                return
+
+            visitor["geolocation"] = geolocation
+            visitor["geo_accuracy"] = geo_accuracy
+            save_visitors(visitors)
+
+            with open(DATA_FILE, "a", encoding="utf-8") as file:
+                file.write("\nGEOLOCATION UPDATED\n")
+                file.write(f"Visitor ID: {visitor_id}\n")
+                file.write(
+                    "Geolocation: "
+                    f"{json.dumps(geolocation, ensure_ascii=False)}\n"
+                )
+                file.write(f"Geo Accuracy: {geo_accuracy}\n")
+
+        try:
+            update_geolocation_in_d1(
+                visitor_id,
+                geolocation,
+                geo_accuracy
+            )
+        except Exception as error:
+            print("[D1 GEOLOCATION UPDATE ERROR]", repr(error))
+            self.send_json(502, {
+                "error": "Geolocation was saved locally but could not be saved to D1."
+            })
+            return
+
+        self.send_json(200, {"success": True})
 
     # --------------------------------------------------------
     # RESPONSE HEADERS

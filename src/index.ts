@@ -110,9 +110,11 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
       page,
       date,
       location,
+      geolocation,
+      geo_accuracy,
       platform
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(
     visitor.visitor_id ?? null,
     visitor.ip ?? null,
@@ -126,6 +128,9 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     visitor.page ?? null,
     convertUtcDateToEst(visitor.date ?? null),
     visitor.location ?? null,
+    serializeGeolocation(visitor.geolocation),
+    parseGeoAccuracy(visitor.geo_accuracy) ??
+      getLegacyGeolocationAccuracy(visitor.geolocation),
     visitor.platform ?? null
   ).run();
 
@@ -141,6 +146,62 @@ function getVisitorId(request: Request): string | null {
   return match ? match[1] : null;
 }
 
+function parseGeolocation(value: unknown): {
+  latitude: number;
+  longitude: number;
+} | null {
+  const parsedValue = parseStoredGeolocation(value);
+  if (!parsedValue || typeof parsedValue !== "object") return null;
+
+  const coordinates = parsedValue as Record<string, unknown>;
+  const { latitude, longitude } = coordinates;
+
+  if (
+    typeof latitude !== "number" ||
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    typeof longitude !== "number" ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    return null;
+  }
+
+  return { latitude, longitude };
+}
+
+function parseGeoAccuracy(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value
+    : null;
+}
+
+function parseStoredGeolocation(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function getLegacyGeolocationAccuracy(value: unknown): number | null {
+  const parsedValue = parseStoredGeolocation(value);
+  if (!parsedValue || typeof parsedValue !== "object") return null;
+
+  return parseGeoAccuracy(
+    (parsedValue as Record<string, unknown>).accuracy
+  );
+}
+
+function serializeGeolocation(value: unknown): string | null {
+  const coordinates = parseGeolocation(value);
+  return coordinates ? JSON.stringify(coordinates) : null;
+}
+
 // Check whether a request is for a page rather than a static asset
 function isPageRequest(path: string): boolean {
   if (path.startsWith("/api/")) return false;
@@ -154,6 +215,81 @@ function isPageRequest(path: string): boolean {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // ------------------------------------
+    // SAVE A VISITOR'S BROWSER-APPROVED GEOLOCATION
+    // ------------------------------------
+    if (url.pathname === "/api/geolocation") {
+      if (request.method !== "POST") {
+        return Response.json({ error: "Use POST." }, { status: 405 });
+      }
+
+      if (request.headers.get("Origin") !== url.origin) {
+        return Response.json({ error: "Same-origin requests only." }, {
+          status: 403,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
+
+      const visitorId = getVisitorId(request);
+      if (!visitorId) {
+        return Response.json({ error: "Visitor cookie is missing." }, {
+          status: 401,
+          headers: { "Cache-Control": "no-store" }
+        });
+      }
+
+      try {
+        const body = await request.json() as {
+          geolocation?: unknown;
+          geo_accuracy?: unknown;
+        } | null;
+        if (!body || typeof body !== "object") {
+          return Response.json({ error: "Invalid request body." }, {
+            status: 400,
+            headers: { "Cache-Control": "no-store" }
+          });
+        }
+
+        const geolocation = parseGeolocation(body.geolocation);
+        const geoAccuracy = parseGeoAccuracy(body.geo_accuracy) ??
+          getLegacyGeolocationAccuracy(body.geolocation);
+
+        if (!geolocation || geoAccuracy === null) {
+          return Response.json({ error: "Invalid geolocation data." }, {
+            status: 400,
+            headers: { "Cache-Control": "no-store" }
+          });
+        }
+
+        const result = await env.DB.prepare(`
+          UPDATE visitors
+          SET geolocation = ?, geo_accuracy = ?
+          WHERE visitor_id = ?
+        `).bind(
+          JSON.stringify(geolocation),
+          geoAccuracy,
+          visitorId
+        ).run();
+
+        if (result.meta.changes === 0) {
+          return Response.json({ error: "Visitor record was not found." }, {
+            status: 404,
+            headers: { "Cache-Control": "no-store" }
+          });
+        }
+
+        return Response.json({ success: true }, {
+          headers: { "Cache-Control": "no-store" }
+        });
+      } catch (error) {
+        console.error("Unable to save visitor geolocation to D1:", error);
+        return Response.json({
+          error: "Unable to save geolocation.",
+          details: error instanceof Error ? error.message : String(error)
+        }, { status: 500, headers: { "Cache-Control": "no-store" } });
+      }
+    }
 
     // ------------------------------------
     // PUBLIC, PRIVACY-SAFE VISITOR STATISTICS
@@ -310,9 +446,10 @@ export default {
                 visitor_id, ip, browser, browser_version,
                 operating_system, architecture,
                 platform_version_hint, language,
-                referrer, page, date, location
+                referrer, page, date, location, geolocation,
+                geo_accuracy
               )
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `).bind(
               visitor.visitor_id == null ? null : String(visitor.visitor_id),
               visitor.ip == null ? null : String(visitor.ip),
@@ -327,7 +464,10 @@ export default {
                 : String(visitor.referer ?? visitor.referrer),
               visitor.page == null ? null : String(visitor.page),
               visitor.date == null ? null : String(convertUtcDateToEst(visitor.date)),
-              visitor.location == null ? null : String(visitor.location)
+              visitor.location == null ? null : String(visitor.location),
+              serializeGeolocation(visitor.geolocation),
+              parseGeoAccuracy(visitor.geo_accuracy) ??
+                getLegacyGeolocationAccuracy(visitor.geolocation)
             )
           );
 
@@ -379,6 +519,73 @@ export default {
           rows_written: changes
         });
 
+      } catch (error) {
+        return Response.json({
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        }, { status: 500 });
+      }
+    }
+
+    // Receive geolocation updates from the local Python server.
+    if (url.pathname === "/api/update-geolocation") {
+      if (request.method !== "POST") {
+        return Response.json({ error: "Use POST." }, { status: 405 });
+      }
+
+      if (
+        !env.IMPORT_TOKEN ||
+        request.headers.get("Authorization") !==
+        `Bearer ${env.IMPORT_TOKEN}`
+      ) {
+        return Response.json({ error: "Unauthorized." }, { status: 401 });
+      }
+
+      try {
+        const body = await request.json() as {
+          visitor_id?: unknown;
+          geolocation?: unknown;
+          geo_accuracy?: unknown;
+        } | null;
+        if (!body || typeof body !== "object") {
+          return Response.json({ error: "Invalid request body." }, {
+            status: 400
+          });
+        }
+
+        const visitorId = body.visitor_id;
+        const geolocation = parseGeolocation(body.geolocation);
+        const geoAccuracy = parseGeoAccuracy(body.geo_accuracy) ??
+          getLegacyGeolocationAccuracy(body.geolocation);
+
+        if (
+          typeof visitorId !== "string" ||
+          !/^[a-f0-9]{32}$/i.test(visitorId) ||
+          !geolocation ||
+          geoAccuracy === null
+        ) {
+          return Response.json({ error: "Invalid visitor or geolocation data." }, {
+            status: 400
+          });
+        }
+
+        const result = await env.DB.prepare(`
+          UPDATE visitors
+          SET geolocation = ?, geo_accuracy = ?
+          WHERE visitor_id = ?
+        `).bind(
+          JSON.stringify(geolocation),
+          geoAccuracy,
+          visitorId
+        ).run();
+
+        if (result.meta.changes === 0) {
+          return Response.json({ error: "Visitor record was not found." }, {
+            status: 404
+          });
+        }
+
+        return Response.json({ success: true });
       } catch (error) {
         return Response.json({
           success: false,
@@ -441,6 +648,8 @@ export default {
           page: url.pathname,
           date: formatEstDate(new Date()),
           location: null,
+          geolocation: null,
+          geo_accuracy: null,
           platform: "Cloudflare"
         };
 

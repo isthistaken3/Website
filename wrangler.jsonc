@@ -21,7 +21,8 @@
     {
       "binding": "DB",
       "database_name": "visitors",
-      "database_id": "d2aab38d-2102-4d23-b5f1-845899315310"
+      "database_id": "d2aab38d-2102-4d23-b5f1-845899315310",
+      "migrations_dir": "./migrations"
     }
   ]
 }
