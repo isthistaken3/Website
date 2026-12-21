@@ -153,6 +153,10 @@ change to dark orange after hovering.*/
     height: 380px;
 }
 
+.page-chart-box {
+    padding: clamp(1.25rem, 2vw, 1.5rem);
+}
+
 .box:hover {
     background-color: deepskyblue;
     transform: scale(1.02);

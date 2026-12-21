@@ -25,7 +25,12 @@ async function loadVisitorData() {
         }, {});
     }
 
-    function makePieChart(canvasId, counts) {
+    function makePieChart(
+        canvasId,
+        counts,
+        layoutPadding = 10,
+        compactLegend = false
+    ) {
         const labels = Object.keys(counts);
 
         return new Chart(document.getElementById(canvasId), {
@@ -42,16 +47,16 @@ async function loadVisitorData() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                layout: { padding: 10 },
+                layout: { padding: layoutPadding },
                 plugins: {
                     legend: {
                         position: "bottom",
                         labels: {
-                            padding: 12,
-                            boxWidth: 12,
-                            boxHeight: 12,
+                            padding: compactLegend ? 4 : 12,
+                            boxWidth: compactLegend ? 10 : 12,
+                            boxHeight: compactLegend ? 10 : 12,
                             font: {
-                                size: 13,
+                                size: compactLegend ? 12 : 13,
                                 family: "MySegoe"
                             }
                         }
@@ -122,7 +127,9 @@ async function loadVisitorData() {
 
         makePieChart(
             "pageChart",
-            countBy(visitors, "page")
+            countBy(visitors, "page"),
+            0,
+            true
         );
 
         // Records are returned in D1 insertion order. Keep the existing
