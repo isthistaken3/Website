@@ -221,14 +221,13 @@ def current_time():
     )
 
 
-def save_visitor_locally(visitor):
-    """Append a visitor record to the write-only JSON archive."""
+def save_visitor_locally(visitor, visits):
+    """Append a visitor record using the visit count returned by D1."""
     with data_lock:
         archived = dict(visitor)
-        archived["visits"] = 1
+        archived["visits"] = visits
         with open(JSON_FILE, "a", encoding="utf-8") as file:
             file.write(json.dumps(archived, ensure_ascii=False) + "\n")
-        return True
 
 
 def update_geolocation_in_json(visitor_id, geolocation, geo_accuracy):
@@ -533,14 +532,16 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                     "detection_reasons": detection_reasons
                 }
 
+                result = save_to_d1(visitor)
+                visits = result.get("visits", 1) if result else 1
+                if type(visits) is not int or visits < 1:
+                    visits = 1
+
                 try:
-                    is_new_local_visitor = save_visitor_locally(visitor)
+                    save_visitor_locally(visitor, visits)
                 except Exception as error:
-                    is_new_local_visitor = False
                     print("[LOCAL JSON SAVE ERROR]", repr(error))
                     traceback.print_exc()
-
-                result = save_to_d1(visitor)
 
                 if result and result.get("inserted"):
                     with data_lock:
@@ -557,7 +558,7 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                                 )
                             file.write("=" * 55 + "\n")
 
-                if is_new_local_visitor:
+                if result and result.get("inserted"):
                     print(
                         "New visitor:",
                         browser,

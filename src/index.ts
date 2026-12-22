@@ -131,6 +131,10 @@ function convertUtcDateToEst(value: unknown): unknown {
 
 // Insert a new visitor or increment an existing visitor's visit count.
 async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
+  const rawIp = typeof visitor.ip === "string" ? visitor.ip.trim() : "";
+  const ip = rawIp && rawIp.toLowerCase() !== "unknown"
+    ? rawIp.toLowerCase()
+    : rawIp || null;
   const result = await env.DB.prepare(`
     INSERT INTO visitors (
       visitor_id,
@@ -153,6 +157,24 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
       visits
     )
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    ON CONFLICT(ip) WHERE ip IS NOT NULL AND ip <> '' AND ip <> 'Unknown'
+    DO UPDATE SET
+      visits = COALESCE(visitors.visits, 1) + 1,
+      location = COALESCE(visitors.location, excluded.location),
+      geolocation = COALESCE(visitors.geolocation, excluded.geolocation),
+      geo_accuracy = COALESCE(visitors.geo_accuracy, excluded.geo_accuracy),
+      bot_score = CASE
+        WHEN excluded.bot_score IS NULL THEN visitors.bot_score
+        WHEN visitors.bot_score IS NULL THEN excluded.bot_score
+        WHEN excluded.bot_score > visitors.bot_score THEN excluded.bot_score
+        ELSE visitors.bot_score
+      END,
+      detection_reasons = CASE
+        WHEN excluded.detection_reasons IS NULL OR excluded.detection_reasons = '' THEN visitors.detection_reasons
+        WHEN visitors.detection_reasons IS NULL OR visitors.detection_reasons = '' THEN excluded.detection_reasons
+        WHEN excluded.bot_score > COALESCE(visitors.bot_score, 0) THEN excluded.detection_reasons
+        ELSE visitors.detection_reasons
+      END
     ON CONFLICT(visitor_id) DO UPDATE SET
       visits = COALESCE(visitors.visits, 1) + 1,
       location = COALESCE(visitors.location, excluded.location),
@@ -173,7 +195,7 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     RETURNING visits
   `).bind(
     visitor.visitor_id ?? null,
-    visitor.ip ?? null,
+    ip,
     visitor.browser ?? null,
     visitor.browser_version ?? null,
     visitor.operating_system ?? null,
