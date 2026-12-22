@@ -8,6 +8,8 @@ import urllib.request
 import urllib.error
 import traceback
 import math
+import re
+import time
 
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
@@ -28,6 +30,8 @@ os.makedirs(DATA_FOLDER, exist_ok=True)
 
 # Prevent simultaneous local visitor-data writes from interfering.
 data_lock = threading.Lock()
+navigation_lock = threading.Lock()
+navigation_history = {}
 
 EST = timezone(timedelta(hours=-5), "EST")
 
@@ -60,6 +64,9 @@ CLOUDFLARE_LANGUAGE_STATS_URL = (
 )
 CLOUDFLARE_GLOBE_URL = (
     "https://get.windows11now.workers.dev/api/visitor-globe"
+)
+CLOUDFLARE_BOT_SCORE_STATS_URL = (
+    "https://get.windows11now.workers.dev/api/bot-score-stats"
 )
 
 
@@ -158,6 +165,52 @@ def update_geolocation_in_d1(visitor_id, geolocation, geo_accuracy):
         raise RuntimeError(f"Cloudflare D1 rejected geolocation: {result}")
 
 
+def update_bot_in_d1(visitor_id, bot_score, detection_reasons,
+                      webdriver=False, javascript_confirmed=False):
+    if not CLOUDFLARE_URL or not CLOUDFLARE_TOKEN:
+        raise RuntimeError("Cloudflare D1 credentials are not configured.")
+
+    parsed_url = urlsplit(CLOUDFLARE_URL)
+    endpoint = parsed_url._replace(
+        path="/api/update-bot-detection",
+        query="",
+        fragment=""
+    ).geturl()
+    data = json.dumps({
+        "visitor_id": visitor_id,
+        "bot_score": bot_score,
+        "detection_reasons": detection_reasons,
+        "webdriver": webdriver,
+        "javascript_confirmed": javascript_confirmed
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        endpoint,
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {CLOUDFLARE_TOKEN}",
+            "User-Agent": "MyWebsite-Visitor-Collector/1.0"
+        },
+        method="POST"
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    if not result.get("success"):
+        raise RuntimeError(f"Cloudflare D1 rejected bot update: {result}")
+
+
+def update_bot_in_json(visitor_id, bot_score, detection_reasons):
+    with data_lock:
+        event = {
+            "event": "bot_detection_update",
+            "visitor_id": visitor_id,
+            "bot_score": bot_score,
+            "detection_reasons": detection_reasons
+        }
+        with open(JSON_FILE, "a", encoding="utf-8") as file:
+            file.write(json.dumps(event, ensure_ascii=False) + "\n")
+
+
 # ============================================================
 # TIME AND VISITOR DATA
 # ============================================================
@@ -168,70 +221,27 @@ def current_time():
     )
 
 
-def load_visitors():
-    if not os.path.exists(JSON_FILE):
-        return []
-
-    with open(JSON_FILE, "r", encoding="utf-8") as file:
-        visitors = json.load(file)
-
-    if not isinstance(visitors, list):
-        raise ValueError("Visitor JSON data must be a list.")
-
-    return visitors
-
-
-def save_visitors(visitors):
-    with open(JSON_FILE, "w", encoding="utf-8") as file:
-        json.dump(visitors, file, indent=4, ensure_ascii=False)
-
-
 def save_visitor_locally(visitor):
-    """Insert a visitor into JSON or increment its visit count."""
-
+    """Append a visitor record to the write-only JSON archive."""
     with data_lock:
-        visitors = load_visitors()
-        existing = next(
-            (
-                item for item in visitors
-                if item.get("visitor_id") == visitor["visitor_id"]
-            ),
-            None
-        )
-
-        if existing is None:
-            local_visitor = dict(visitor)
-            local_visitor["visits"] = 1
-            visitors.append(local_visitor)
-        else:
-            visits = existing.get("visits")
-            existing["visits"] = (
-                visits + 1 if type(visits) is int and visits > 0 else 2
-            )
-
-        save_visitors(visitors)
-        return existing is None
+        archived = dict(visitor)
+        archived["visits"] = 1
+        with open(JSON_FILE, "a", encoding="utf-8") as file:
+            file.write(json.dumps(archived, ensure_ascii=False) + "\n")
+        return True
 
 
 def update_geolocation_in_json(visitor_id, geolocation, geo_accuracy):
-    """Update an existing visitor's geolocation in the local JSON file."""
-
+    """Append a geolocation update to the local write-only archive."""
     with data_lock:
-        visitors = load_visitors()
-        visitor = next(
-            (
-                item for item in visitors
-                if item.get("visitor_id") == visitor_id
-            ),
-            None
-        )
-        if visitor is None:
-            return False
-
-        visitor["geolocation"] = geolocation
-        visitor["geo_accuracy"] = geo_accuracy
-        save_visitors(visitors)
-
+        event = {
+            "event": "geolocation_update",
+            "visitor_id": visitor_id,
+            "geolocation": geolocation,
+            "geo_accuracy": geo_accuracy
+        }
+        with open(JSON_FILE, "a", encoding="utf-8") as file:
+            file.write(json.dumps(event, ensure_ascii=False) + "\n")
         with open(DATA_FILE, "a", encoding="utf-8") as file:
             file.write("\nGEOLOCATION UPDATED\n")
             file.write(f"Visitor ID: {visitor_id}\n")
@@ -240,12 +250,86 @@ def update_geolocation_in_json(visitor_id, geolocation, geo_accuracy):
                 f"{json.dumps(geolocation, ensure_ascii=False)}\n"
             )
             file.write(f"Geo Accuracy: {geo_accuracy}\n")
-
     return True
 
 
 def visitor_category(value):
     return "Unknown (bot)" if value == "Unknown" else value
+
+
+def detect_explicit_bot(user_agent):
+    ua = (user_agent or "").strip()
+    if not ua or ua.lower() in ("unknown", "not provided"):
+        return 30, ["missing_user_agent"]
+
+    patterns = [
+        (r"(googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|"
+         r"applebot|facebookexternalhit|twitterbot|crawler|spider|"
+         r"headlesschrome|phantomjs)", "user_agent=crawler"),
+        (r"(python-requests|curl|wget|scrapy|httpclient|libwww-perl)",
+         "user_agent=automated_client")
+    ]
+    for pattern, reason in patterns:
+        if re.search(pattern, ua, re.I):
+            return 100, [reason]
+    return 0, []
+
+
+def detect_header_consistency(headers):
+    ua = headers.get("User-Agent", "")
+    accept = headers.get("Accept", "")
+    sec_ch_ua = headers.get("Sec-CH-UA", "")
+    reasons = []
+    if ua and not ua.lower().startswith("mozilla/") and not accept:
+        reasons.append("strongly_inconsistent_headers")
+    if sec_ch_ua and "Mozilla/" not in ua:
+        reasons.append("strongly_inconsistent_headers")
+    return reasons
+
+
+def record_navigation(visitor_id, now):
+    with navigation_lock:
+        timestamps = navigation_history.setdefault(visitor_id, [])
+        timestamps.append(now)
+        cutoff = now - 10.0
+        timestamps[:] = [stamp for stamp in timestamps if stamp >= cutoff]
+        recent_2 = sum(stamp >= now - 2.0 for stamp in timestamps)
+        if recent_2 >= 20:
+            return 100, ["high_navigation_frequency"]
+        if len(timestamps) >= 10:
+            return 30, ["repeated_scraping_pattern"]
+    return 0, []
+
+
+def combine_bot_score(signals):
+    for signal in signals:
+        if signal["score"] == 100:
+            return 100, [signal["reason"]]
+    score = sum(signal["score"] for signal in signals)
+    reasons = [signal["reason"] for signal in signals if signal["score"] > 0]
+    return max(0, min(100, score)), reasons
+
+
+def calculate_initial_bot_score(headers, visitor_id):
+    user_agent = headers.get("User-Agent", "")
+    score, reasons = detect_explicit_bot(user_agent)
+    if score == 100:
+        return score, "; ".join(reasons)
+
+    combined = []
+    if score:
+        combined.append({"score": score, "reason": reasons[0]})
+    combined.extend(
+        {"score": 15, "reason": reason}
+        for reason in detect_header_consistency(headers)
+    )
+    nav_score, nav_reasons = record_navigation(visitor_id, time.monotonic())
+    combined.extend(
+        {"score": nav_score, "reason": reason}
+        for reason in nav_reasons
+    )
+    final_score, final_reasons = combine_bot_score(combined)
+    return final_score, "; ".join(final_reasons)
 
 
 # ============================================================
@@ -374,6 +458,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
     def serve_d1_visitor_globe(self):
         return serve_d1_stats(self, CLOUDFLARE_GLOBE_URL)
 
+    def serve_d1_bot_score_stats(self):
+        return serve_d1_stats(self, CLOUDFLARE_BOT_SCORE_STATS_URL)
+
     # --------------------------------------------------------
     # GET REQUESTS
     # --------------------------------------------------------
@@ -399,6 +486,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         if stats_path == "/api/visitor-globe":
             self.serve_d1_visitor_globe()
             return
+        if stats_path == "/api/bot-score-stats":
+            self.serve_d1_bot_score_stats()
+            return
         if stats_path == "/api/geolocation":
             self.send_json(405, {"error": "Use POST."})
             return
@@ -411,6 +501,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
 
             if is_page_request(page_path):
                 ua = self.headers.get("User-Agent", "Unknown")
+                bot_score, detection_reasons = calculate_initial_bot_score(
+                    self.headers, self.visitor_id
+                )
 
                 browser, version, os_name, architecture = (
                     identify_browser(ua)
@@ -435,7 +528,9 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
                     "location": None,
                     "geolocation": None,
                     "geo_accuracy": None,
-                    "platform": "local"
+                    "platform": "local",
+                    "bot_score": bot_score,
+                    "detection_reasons": detection_reasons
                 }
 
                 try:
@@ -491,7 +586,53 @@ class MyHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/geolocation":
+        request_path = urlsplit(self.path).path
+        if request_path == "/api/bot-detection":
+            origin = urlsplit(self.headers.get("Origin", ""))
+            host = self.headers.get("Host", "").lower()
+            if origin.scheme != "http" or origin.netloc.lower() != host:
+                self.send_json(403, {"error": "Same-origin requests only."})
+                return
+            try:
+                content_length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(content_length).decode("utf-8"))
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                self.send_json(400, {"error": "Invalid JSON."})
+                return
+            cookies = SimpleCookie()
+            cookies.load(self.headers.get("Cookie", ""))
+            if "visitor_id" not in cookies:
+                self.send_json(401, {"error": "Visitor cookie is missing."})
+                return
+            visitor_id = cookies["visitor_id"].value
+            webdriver = body.get("webdriver") is True
+            javascript_confirmed = body.get("javascript_confirmed") is True
+            score = 100 if webdriver else 0
+            reasons = ["webdriver=true"] if webdriver else []
+            if javascript_confirmed and not webdriver:
+                score = 0
+            # Preserve the page-navigation and UA signals already calculated
+            # for this record; the browser report only adds webdriver evidence.
+            try:
+                update_bot_in_json(visitor_id, score, "; ".join(reasons))
+            except Exception as error:
+                print("[LOCAL JSON BOT UPDATE ERROR]", repr(error))
+            try:
+                update_bot_in_d1(
+                    visitor_id,
+                    score,
+                    "; ".join(reasons),
+                    webdriver=webdriver,
+                    javascript_confirmed=javascript_confirmed
+                )
+            except Exception as error:
+                print("[D1 BOT UPDATE ERROR]", repr(error))
+                self.send_json(502, {"error": "Bot signal could not be saved to D1."})
+                return
+            self.send_json(200, {"success": True, "bot_score": score})
+            return
+
+        if request_path != "/api/geolocation":
             self.send_json(404, {"error": "Not found."})
             return
 

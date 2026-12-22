@@ -1,6 +1,7 @@
 async function loadVisitorData() {
     const status = document.getElementById("visitorDataStatus");
     const languageStatus = document.getElementById("languageDataStatus");
+    const botScoreStatus = document.getElementById("botScoreDataStatus");
     const countElement = document.getElementById("visitorCount");
 
     const categoryLabel = value =>
@@ -87,6 +88,7 @@ async function loadVisitorData() {
     try {
         status.textContent = "";
         languageStatus.textContent = "";
+        botScoreStatus.textContent = "";
 
         // Hosted pages call the Worker directly. Local pages use server.py
         // to proxy this same endpoint, so both views read the same D1 database.
@@ -243,6 +245,37 @@ async function loadVisitorData() {
             languageStatus.textContent =
                 `Unable to load language data from D1: ${message}`;
             console.error("Unable to load language data from D1", error);
+        }
+
+        try {
+            const response = await fetch("/api/bot-score-stats", {
+                method: "GET",
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+            if (!response.ok) {
+                throw new Error(`Request failed with status ${response.status}`);
+            }
+            const rows = await response.json();
+            if (!Array.isArray(rows)) {
+                throw new Error("D1 returned bot-score data in an unexpected format.");
+            }
+
+            const labels = ["0-20", "21-40", "41-60", "61-80", "81-100"];
+            const counts = Object.fromEntries(labels.map(label => [label, 0]));
+            for (const row of rows) {
+                if (typeof row.score_range === "string" &&
+                    Object.prototype.hasOwnProperty.call(counts, row.score_range) &&
+                    typeof row.visitor_count === "number") {
+                    counts[row.score_range] = row.visitor_count;
+                }
+            }
+            makePieChart("botScoreChart", counts, 10, true);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            botScoreStatus.textContent =
+                `Unable to load bot-score data from D1: ${message}`;
+            console.error("Unable to load bot-score data from D1", error);
         }
 
     } catch (error) {

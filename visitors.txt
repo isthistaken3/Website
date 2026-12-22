@@ -5698,3 +5698,47 @@ Geolocation: None
 Geo Accuracy: None
 Platform: local
 =======================================================
+
+=======================================================
+NEW VISITOR
+=======================================================
+Visitor Id: 501250ab0e014be29d3e6f8b41f9a3ac
+Ip: 127.0.0.1
+Browser: Microsoft Edge
+Browser Version: 159.0.0.0
+Operating System: Windows 10/11
+Architecture: 64-bit
+Platform Version Hint: "19.0.0"
+Language: en-US,en;q=0.9
+Referer: http://127.0.0.1:55555/visitor-globe
+Page: /data
+Date: 2026-12-21 19:57:08 EST
+Location: None
+Geolocation: None
+Geo Accuracy: None
+Platform: local
+Bot Score: 0
+Detection Reasons: 
+=======================================================
+
+=======================================================
+NEW VISITOR
+=======================================================
+Visitor Id: 9d068047046141cabf4cca297bcba3d1
+Ip: 127.0.0.1
+Browser: Microsoft Edge
+Browser Version: 159.0.0.0
+Operating System: Windows 10/11
+Architecture: 64-bit
+Platform Version Hint: "19.0.0"
+Language: en-US,en;q=0.9
+Referer: http://127.0.0.1:55555/visitor-globe
+Page: /data
+Date: 2026-12-21 19:57:18 EST
+Location: None
+Geolocation: None
+Geo Accuracy: None
+Platform: local
+Bot Score: 0
+Detection Reasons: 
+=======================================================

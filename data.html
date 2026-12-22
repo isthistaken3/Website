@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="styles.css">
     <script defer src="data.js?v=5"></script>
     <script defer src="geolocation.js"></script>
+    <script defer src="bot-detection.js"></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -199,6 +200,13 @@
             <canvas id="languageChart" aria-label="Visitor languages" role="img"></canvas>
         </div>
         <p id="languageDataStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="box">
+        <h2>Visitor Bot Scores</h2>
+        <div class="language-chart">
+            <canvas id="botScoreChart" aria-label="Visitor bot score ranges" role="img"></canvas>
+        </div>
+        <p id="botScoreDataStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="box page-chart-box">
         <h2>Pages</h2>

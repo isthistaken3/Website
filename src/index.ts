@@ -5,6 +5,41 @@ export interface Env {
   IMPORT_TOKEN: string;
 }
 
+const workerNavigationHistory = new Map<string, number[]>();
+
+function clampScore(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function calculateUaBotScore(ua: string): { score: number; reasons: string[] } {
+  const normalized = (ua || "").trim();
+  if (!normalized || /^unknown$/i.test(normalized)) {
+    return { score: 30, reasons: ["missing_user_agent"] };
+  }
+  if (/googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|applebot|facebookexternalhit|twitterbot|crawler|spider|headlesschrome|phantomjs/i.test(normalized)) {
+    return { score: 100, reasons: ["user_agent=crawler"] };
+  }
+  if (/python-requests|curl|wget|scrapy|httpclient|libwww-perl/i.test(normalized)) {
+    return { score: 100, reasons: ["user_agent=automated_client"] };
+  }
+  return { score: 0, reasons: [] };
+}
+
+function calculateNavigationScore(visitorId: string, now: number): { score: number; reasons: string[] } {
+  const timestamps = workerNavigationHistory.get(visitorId) ?? [];
+  timestamps.push(now);
+  const recent = timestamps.filter(timestamp => timestamp >= now - 10_000);
+  workerNavigationHistory.set(visitorId, recent);
+  const inTwoSeconds = recent.filter(timestamp => timestamp >= now - 2_000).length;
+  if (inTwoSeconds >= 20) {
+    return { score: 100, reasons: ["high_navigation_frequency"] };
+  }
+  if (recent.length >= 10) {
+    return { score: 30, reasons: ["repeated_scraping_pattern"] };
+  }
+  return { score: 0, reasons: [] };
+}
+
 // Same browser identification logic as server.py
 function identifyBrowser(ua: string) {
   let browser = "Unknown";
@@ -113,14 +148,28 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
       geolocation,
       geo_accuracy,
       platform,
+      bot_score,
+      detection_reasons,
       visits
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     ON CONFLICT(visitor_id) DO UPDATE SET
       visits = COALESCE(visitors.visits, 1) + 1,
       location = COALESCE(visitors.location, excluded.location),
       geolocation = COALESCE(visitors.geolocation, excluded.geolocation),
-      geo_accuracy = COALESCE(visitors.geo_accuracy, excluded.geo_accuracy)
+      geo_accuracy = COALESCE(visitors.geo_accuracy, excluded.geo_accuracy),
+      bot_score = CASE
+        WHEN excluded.bot_score IS NULL THEN visitors.bot_score
+        WHEN visitors.bot_score IS NULL THEN excluded.bot_score
+        WHEN excluded.bot_score > visitors.bot_score THEN excluded.bot_score
+        ELSE visitors.bot_score
+      END,
+      detection_reasons = CASE
+        WHEN excluded.detection_reasons IS NULL OR excluded.detection_reasons = '' THEN visitors.detection_reasons
+        WHEN visitors.detection_reasons IS NULL OR visitors.detection_reasons = '' THEN excluded.detection_reasons
+        WHEN excluded.bot_score > COALESCE(visitors.bot_score, 0) THEN excluded.detection_reasons
+        ELSE visitors.detection_reasons
+      END
     RETURNING visits
   `).bind(
     visitor.visitor_id ?? null,
@@ -138,7 +187,13 @@ async function saveVisitor(env: Env, visitor: Record<string, unknown>) {
     serializeGeolocation(visitor.geolocation),
     parseGeoAccuracy(visitor.geo_accuracy) ??
       getLegacyGeolocationAccuracy(visitor.geolocation),
-    visitor.platform ?? null
+    visitor.platform ?? null,
+    typeof visitor.bot_score === "number"
+      ? clampScore(visitor.bot_score)
+      : null,
+    typeof visitor.detection_reasons === "string"
+      ? visitor.detection_reasons
+      : null
   ).first<{ visits: number }>();
 
   return result?.visits ?? null;
@@ -229,6 +284,73 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    // Browser-side bot signal associated with the existing visitor cookie.
+    if (url.pathname === "/api/bot-detection") {
+      if (request.method !== "POST") {
+        return Response.json({ error: "Use POST." }, { status: 405 });
+      }
+      if (request.headers.get("Origin") !== url.origin) {
+        return Response.json({ error: "Same-origin requests only." }, { status: 403 });
+      }
+      const visitorId = getVisitorId(request);
+      if (!visitorId) {
+        return Response.json({ error: "Visitor cookie is missing." }, { status: 401 });
+      }
+      try {
+        const body = await request.json() as {
+          webdriver?: unknown;
+          javascript_confirmed?: unknown;
+        } | null;
+        const webdriver = body?.webdriver === true;
+        const javascriptConfirmed = body?.javascript_confirmed === true;
+        let newScore = webdriver ? 100 : 0;
+        let newReasons = webdriver ? "webdriver=true" : "";
+
+        if (javascriptConfirmed && !webdriver) {
+          newScore = Math.max(0, newScore - 10);
+        }
+
+        const existing = await env.DB.prepare(`
+          SELECT bot_score, detection_reasons
+          FROM visitors
+          WHERE visitor_id = ?
+        `).bind(visitorId).first<{ bot_score: number | null; detection_reasons: string | null }>();
+
+        const existingScore = typeof existing?.bot_score === "number"
+          ? clampScore(existing.bot_score)
+          : 0;
+        const existingReasons = existing?.detection_reasons?.trim() || "";
+        let finalScore = Math.max(existingScore, newScore);
+        let finalReasons = existingReasons;
+        if (webdriver) {
+          finalScore = 100;
+          finalReasons = existingReasons
+            ? `${existingReasons}; webdriver=true`
+            : "webdriver=true";
+        } else if (javascriptConfirmed) {
+          finalScore = existingScore === 100
+            ? 100
+            : clampScore(existingScore - 10);
+        }
+
+        await env.DB.prepare(`
+          UPDATE visitors
+          SET bot_score = ?, detection_reasons = ?
+          WHERE visitor_id = ?
+        `).bind(finalScore, finalReasons || null, visitorId).run();
+
+        return Response.json({
+          success: true,
+          bot_score: finalScore
+        });
+      } catch (error) {
+        return Response.json({
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        }, { status: 500 });
+      }
+    }
+
     // ------------------------------------
     // SAVE A VISITOR'S BROWSER-APPROVED GEOLOCATION
     // ------------------------------------
@@ -309,6 +431,45 @@ export default {
     // ------------------------------------
     // Return only fields required by data.js. Never expose IP addresses,
     // visitor IDs, referrers, or language headers through this endpoint.
+    if (url.pathname === "/api/bot-score-stats") {
+      if (request.method !== "GET") {
+        return Response.json(
+          { error: "Use GET." },
+          { status: 405, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+      try {
+        const result = await env.DB.prepare(`
+          SELECT
+            CASE
+              WHEN bot_score IS NULL THEN 'Missing'
+              WHEN bot_score BETWEEN 0 AND 20 THEN '0-20'
+              WHEN bot_score BETWEEN 21 AND 40 THEN '21-40'
+              WHEN bot_score BETWEEN 41 AND 60 THEN '41-60'
+              WHEN bot_score BETWEEN 61 AND 80 THEN '61-80'
+              WHEN bot_score BETWEEN 81 AND 100 THEN '81-100'
+            END AS score_range,
+            SUM(COALESCE(visits, 1)) AS visitor_count
+          FROM visitors
+          WHERE bot_score IS NOT NULL
+          GROUP BY score_range
+          ORDER BY MIN(bot_score)
+        `).all();
+        return Response.json(result.results ?? [], {
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff"
+          }
+        });
+      } catch (error) {
+        console.error("Unable to read bot-score statistics from D1:", error);
+        return Response.json(
+          { error: "Unable to read bot-score statistics." },
+          { status: 500, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+    }
+
     if (url.pathname === "/api/visitor-stats") {
       if (request.method !== "GET") {
         return Response.json(
@@ -489,6 +650,79 @@ export default {
       }
     }
 
+    // Receive browser bot-detection updates from the local Python server.
+    if (url.pathname === "/api/update-bot-detection") {
+      if (request.method !== "POST") {
+        return Response.json({ error: "Use POST." }, { status: 405 });
+      }
+      if (
+        !env.IMPORT_TOKEN ||
+        request.headers.get("Authorization") !== `Bearer ${env.IMPORT_TOKEN}`
+      ) {
+        return Response.json({ error: "Unauthorized." }, { status: 401 });
+      }
+      try {
+        const body = await request.json() as {
+          visitor_id?: unknown;
+          bot_score?: unknown;
+          detection_reasons?: unknown;
+          webdriver?: unknown;
+          javascript_confirmed?: unknown;
+        } | null;
+        if (
+          !body ||
+          typeof body.visitor_id !== "string" ||
+          !/^[a-f0-9]{32}$/i.test(body.visitor_id) ||
+          typeof body.bot_score !== "number" ||
+          !Number.isFinite(body.bot_score)
+        ) {
+          return Response.json({ error: "Invalid bot-detection data." }, { status: 400 });
+        }
+        const incomingScore = clampScore(body.bot_score);
+        const incomingReasons = typeof body.detection_reasons === "string"
+          ? body.detection_reasons
+          : "";
+        const webdriver = body.webdriver === true;
+        const javascriptConfirmed = body.javascript_confirmed === true;
+        const existing = await env.DB.prepare(`
+          SELECT bot_score, detection_reasons
+          FROM visitors
+          WHERE visitor_id = ?
+        `).bind(body.visitor_id).first<{ bot_score: number | null; detection_reasons: string | null }>();
+        if (!existing) {
+          return Response.json({ error: "Visitor record was not found." }, { status: 404 });
+        }
+        const existingScore = typeof existing.bot_score === "number"
+          ? clampScore(existing.bot_score)
+          : 0;
+        const finalScore = webdriver || incomingScore === 100
+          ? 100
+          : javascriptConfirmed
+            ? (existingScore === 100
+              ? 100
+              : clampScore(existingScore - 10))
+            : Math.max(existingScore, incomingScore);
+        const finalReasons = webdriver
+          ? (incomingReasons
+            ? `${existing.detection_reasons || ""}; ${incomingReasons}`.replace(/^; /, "")
+            : existing.detection_reasons)
+          : incomingScore === 100
+            ? incomingReasons
+            : (existing.detection_reasons || incomingReasons || null);
+        await env.DB.prepare(`
+          UPDATE visitors
+          SET bot_score = ?, detection_reasons = ?
+          WHERE visitor_id = ?
+        `).bind(finalScore, finalReasons, body.visitor_id).run();
+        return Response.json({ success: true });
+      } catch (error) {
+        return Response.json({
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        }, { status: 500 });
+      }
+    }
+
     // Receive geolocation updates from the local Python server.
     if (url.pathname === "/api/update-geolocation") {
       if (request.method !== "POST") {
@@ -585,6 +819,20 @@ export default {
       }
 
       const ua = request.headers.get("User-Agent") || "Unknown";
+      const uaBot = calculateUaBotScore(ua);
+      const navigationBot = calculateNavigationScore(
+        visitorId,
+        Date.now()
+      );
+      let botScore = uaBot.score;
+      let detectionReasons = uaBot.reasons.join("; ");
+      if (navigationBot.score === 100) {
+        botScore = 100;
+        detectionReasons = navigationBot.reasons.join("; ");
+      } else if (navigationBot.score > botScore) {
+        botScore = navigationBot.score;
+        detectionReasons = navigationBot.reasons.join("; ");
+      }
 
       const {
         browser,
@@ -634,7 +882,9 @@ export default {
         location: cfLocation,
         geolocation: cfCoordinates,
         geo_accuracy: null,
-        platform: "Cloudflare"
+        platform: "Cloudflare",
+        bot_score: botScore,
+        detection_reasons: detectionReasons || null
       };
 
       try {
